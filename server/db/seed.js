@@ -9,7 +9,7 @@ async function seed() {
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'kolaborin',
+    database: process.env.DB_NAME || 'simpul_db',
     timezone: '+07:00'
   });
 

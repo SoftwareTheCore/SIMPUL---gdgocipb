@@ -1,4 +1,4 @@
-USE kolaborin;
+USE simpul_db;
 
 ALTER TABLE event_applications
   ADD COLUMN ticket_code CHAR(64) NULL,

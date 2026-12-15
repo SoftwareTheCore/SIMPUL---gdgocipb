@@ -1,4 +1,4 @@
-USE kolaborin;
+USE simpul_db;
 
 ALTER TABLE users
   ADD COLUMN avatar_data MEDIUMTEXT NULL;

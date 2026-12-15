@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS kolaborin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE kolaborin;
+CREATE DATABASE IF NOT EXISTS simpul_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE simpul_db;
 
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,

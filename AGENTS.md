@@ -28,7 +28,7 @@ Tidak ada lint/typecheck/CI. Verifikasi minimum: `cd client && npm run build` + 
 ## Setup/env & DB
 - `server/.env` dari `server/.env.example`; `client/.env` dari `client/.env.example`.
 - Server env penting: `PORT`, `CLIENT_ORIGIN`, `DB_HOST/USER/PASSWORD/NAME`, `JWT_SECRET`. Client: `VITE_API_URL` (default `http://localhost:4000/api`, dipakai `client/src/api.js`).
-- Schema dasar: `server/db/schema.sql`. Perubahan skema lewat migrasi baru bernomor di `server/db/migrations/` (saat ini 001-004), jangan edit migrasi lama. DB default: `kolaborin`.
+- Schema dasar: `server/db/schema.sql`. Perubahan skema lewat migrasi baru bernomor di `server/db/migrations/` (saat ini 001-004), jangan edit migrasi lama. DB default: `simpul_db`.
 - `npm run seed` mengosongkan tabel; seed lain bersifat aditif/idempotent (lihat README).
 
 ## Arsitektur cepat

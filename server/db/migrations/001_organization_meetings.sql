@@ -1,4 +1,4 @@
-USE kolaborin;
+USE simpul_db;
 
 CREATE TABLE IF NOT EXISTS organization_meetings (
   id INT AUTO_INCREMENT PRIMARY KEY,

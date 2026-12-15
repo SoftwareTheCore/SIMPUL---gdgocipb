@@ -9,7 +9,7 @@ function read(relativePath) {
 }
 
 assert.ok(
-  read('db/schema.sql').includes('CREATE DATABASE IF NOT EXISTS kolaborin'),
+  read('db/schema.sql').includes('CREATE DATABASE IF NOT EXISTS simpul_db'),
   'Schema must not drop the database'
 );
 assert.ok(

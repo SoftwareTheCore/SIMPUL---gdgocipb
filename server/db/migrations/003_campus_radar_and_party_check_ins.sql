@@ -1,4 +1,4 @@
-USE kolaborin;
+USE simpul_db;
 
 CREATE TABLE location_ratings (
   location_id INT NOT NULL,

@@ -10,6 +10,19 @@ SIMPUL adalah platform web kampus untuk membantu mahasiswa menemukan grup belaja
 
 > Proyek ini merupakan pengembangan baru dari proyek sebelumnya, dengan fokus produk dan nama baru: **SIMPUL**.
 
+## Ringkasan build saat ini
+
+Versi yang siap dijalankan lokal ini sudah mencakup:
+
+- **Branding SIMPUL penuh** — logo/favicon WebP, warna navy-cobalt, dan font self-host (Plus Jakarta Sans, JetBrains Mono, Material Symbols) sesuai `DESIGN.md`.
+- **Landing page** — latar jaringan 3D (Three.js, lazy-load saat idle) dan testimoni marquee CSS, tanpa dependency baru.
+- **Auth & role** — login/register, JWT, dan pembagian izin mahasiswa / organisasi / admin yang divalidasi di backend.
+- **Fitur inti** — Open Party + QR check-in, Campus Radar, organisasi & event/tiket QR, komunitas chat, poin/leaderboard/badge, panel admin.
+- **Kating (AI)** — masih rule-based; arah agen AI dengan konfirmasi manusia (*human-in-the-loop*) tercatat di `AGENTS.md` dan `PRD_SIMPUL.md`.
+- **Mobile-first & performa** — perbaikan overflow filter/hamburger di `/party`, podium leaderboard rapi di mobile, dan optimasi font/gambar untuk skor Lighthouse produksi yang tinggi.
+
+Cek cepat bahwa lingkungan sudah benar: jalankan perintah di [Verifikasi](#verifikasi).
+
 ## Kenapa SIMPUL
 
 Banyak info kegiatan kampus tersebar di banyak kanal. SIMPUL menyatukannya supaya mahasiswa bisa:
@@ -61,19 +74,19 @@ cmd /c "mysql -u root -p < server\db\schema.sql"
 Jika DB sudah ada dari versi lama, jalankan migrasi berurutan (sekali saja):
 
 ```bash
-mysql -u root -p kolaborin < server/db/migrations/001_organization_meetings.sql
-mysql -u root -p kolaborin < server/db/migrations/002_event_check_ins.sql
-mysql -u root -p kolaborin < server/db/migrations/003_campus_radar_and_party_check_ins.sql
-mysql -u root -p kolaborin < server/db/migrations/004_profile_and_group_history.sql
+mysql -u root -p simpul_db < server/db/migrations/001_organization_meetings.sql
+mysql -u root -p simpul_db < server/db/migrations/002_event_check_ins.sql
+mysql -u root -p simpul_db < server/db/migrations/003_campus_radar_and_party_check_ins.sql
+mysql -u root -p simpul_db < server/db/migrations/004_profile_and_group_history.sql
 ```
 
 PowerShell:
 
 ```powershell
-cmd /c "mysql -u root -p kolaborin < server\db\migrations\001_organization_meetings.sql"
-cmd /c "mysql -u root -p kolaborin < server\db\migrations\002_event_check_ins.sql"
-cmd /c "mysql -u root -p kolaborin < server\db\migrations\003_campus_radar_and_party_check_ins.sql"
-cmd /c "mysql -u root -p kolaborin < server\db\migrations\004_profile_and_group_history.sql"
+cmd /c "mysql -u root -p simpul_db < server\db\migrations\001_organization_meetings.sql"
+cmd /c "mysql -u root -p simpul_db < server\db\migrations\002_event_check_ins.sql"
+cmd /c "mysql -u root -p simpul_db < server\db\migrations\003_campus_radar_and_party_check_ins.sql"
+cmd /c "mysql -u root -p simpul_db < server\db\migrations\004_profile_and_group_history.sql"
 ```
 
 Isi data demo (**mengosongkan tabel DB lokal**):
@@ -119,16 +132,23 @@ Frontend: `http://localhost:5173`.
 
 ## Akun demo
 
-Password semua akun demo: `Password123!`
+Jalankan `npm run seed` dari folder `server/` dulu (lihat [Mulai cepat](#mulai-cepat-lokal)). Password semua akun demo: `Password123!`.
 
-| Email | Peran |
-|---|---|
-| `admin@kolaborin.test` | Admin platform |
-| `hima@kolaborin.test` | Pemilik organisasi HMIF (terverifikasi) |
-| `robotics@kolaborin.test` | Pemilik organisasi Robotics (pending) |
-| `mikail@kolaborin.test` | Mahasiswa |
-| `farrel@kolaborin.test` | Mahasiswa |
-| `raffi@kolaborin.test` | Mahasiswa |
+| Email | Peran | Catatan |
+|---|---|---|
+| `admin@simpul.test` | Admin platform | Moderasi & panel admin |
+| `mikail@simpul.test` | Mahasiswa | Akun demo utama — STEI, Informatics, 120 poin |
+| `farrel@simpul.test` | Mahasiswa | STEI, Information System, 75 poin |
+| `raffi@simpul.test` | Mahasiswa | FTI, Industrial Engineering, 50 poin |
+| `rani@simpul.test` | Mahasiswa | Peringkat teratas leaderboard, 310 poin |
+| `dimas@simpul.test` | Mahasiswa | 260 poin |
+| `fajar@simpul.test` | Mahasiswa | 210 poin |
+| `sinta@simpul.test` | Mahasiswa | 150 poin |
+| `bagas@simpul.test` | Mahasiswa | 90 poin |
+| `hima@simpul.test` | Organisasi | Pemilik HMIF (**terverifikasi**) |
+| `robotics@simpul.test` | Organisasi | Pemilik Robotics Club (**pending**, untuk demo verifikasi) |
+
+> Email lama berakhiran `@kolaborin.test` sudah tidak dipakai. Semua akun demo sekarang memakai domain `@simpul.test`.
 
 ## Struktur repo
 
