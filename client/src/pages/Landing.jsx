@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BRAND } from '../config/brand';
 import Logo from '../components/Logo';
-import SimpulThreeCanvas from '../components/SimpulThreeCanvas';
+import TestimonialMarquee from '../components/TestimonialMarquee';
 import { RuixenGradientFooter } from '../components/RuixenGradientFooter';
 import './Landing.css';
 
@@ -118,25 +118,28 @@ const WORKFLOW_STEPS = [
 
 const TESTIMONIALS = [
   {
-    initials: 'NK',
     name: 'Nadia Kusuma',
     role: 'Mahasiswa Ilmu Komputer • Angkatan 2024',
     quote:
       'Sebagai mahasiswa baru, Campus Radar dan Open Party bantu banget cari tempat nugas tenang sekaligus teman belajar lintas kelas.',
+    profile:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=64&h=64&fit=crop',
   },
   {
-    initials: 'RP',
     name: 'Raka Pratama',
     role: 'Pengurus Divisi Acara • UKM Riset',
     quote:
       `Draft pengumuman dan jadwal event jadi lebih cepat lewat ${BRAND.aiPersona}, tapi tetap aman karena tidak pernah dipublikasikan tanpa persetujuan kami.`,
+    profile:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=64&h=64&fit=crop',
   },
   {
-    initials: 'SA',
     name: 'Salsa Aurelia',
     role: 'Mahasiswa Agribisnis • Angkatan 2025',
     quote:
       'Semua info event kampus, tiket QR, dan chat komunitas terkumpul rapi. Tampilannya ringan dan gampang dipakai dari HP.',
+    profile:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop',
   },
 ];
 
@@ -148,6 +151,28 @@ export default function Landing() {
   const [activeTab, setActiveTab] = useState('radar');
   const [spotFilter, setSpotFilter] = useState('Semua');
   const [hitlState, setHitlState] = useState('pending');
+  const [ThreeBackground, setThreeBackground] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    let idleId = 0;
+    let timeoutId = 0;
+    const load = () => import('../components/SimpulThreeCanvas').then(({ default: Component }) => {
+      if (active) setThreeBackground(() => Component);
+    });
+
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(load, { timeout: 3000 });
+    } else {
+      timeoutId = window.setTimeout(load, 1200);
+    }
+
+    return () => {
+      active = false;
+      if (idleId) window.cancelIdleCallback(idleId);
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -176,7 +201,7 @@ export default function Landing() {
 
   return (
     <div className="lp-page" id="beranda">
-      <SimpulThreeCanvas />
+      {ThreeBackground ? <ThreeBackground /> : null}
       {/* ==================== FLOATING PILL HEADER (header-2) ==================== */}
       <header
         className={`lp-header${scrolled && !mobileMenuOpen ? ' is-scrolled' : ''}${mobileMenuOpen ? ' is-open' : ''}`}
@@ -242,11 +267,6 @@ export default function Landing() {
         <section className="lp-hero">
           <div className="lp-container lp-hero-grid">
             <div>
-              <span className="lp-pill">
-                <span className="lp-live-dot" aria-hidden="true" />
-                <span>Platform Kolaborasi Kampus &amp; AI Terkendali</span>
-              </span>
-
               <h1 className="lp-hero-title">
                 Temukan sirkel belajar, event, &amp; spot kampus dalam <span>satu simpul.</span>
               </h1>
@@ -500,22 +520,7 @@ export default function Landing() {
               <h2 className="lp-section-title">Dipakai mahasiswa dan pengurus organisasi</h2>
             </div>
 
-            <div className="lp-testi-grid">
-              {TESTIMONIALS.map((item) => (
-                <article className="lp-testi-card" key={item.name}>
-                  <p className="lp-testi-quote">&ldquo;{item.quote}&rdquo;</p>
-                  <div className="lp-testi-author">
-                    <div className="lp-testi-avatar" aria-hidden="true">
-                      {item.initials}
-                    </div>
-                    <div>
-                      <div className="lp-testi-name">{item.name}</div>
-                      <div className="lp-testi-role">{item.role}</div>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <TestimonialMarquee items={TESTIMONIALS} />
           </div>
         </section>
 

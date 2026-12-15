@@ -1,10 +1,10 @@
 # PRD SIMPUL — Platform Kolaborasi Mahasiswa dengan Agen AI
 
-*Rebuild dari repo SoftwareTheCore/KOLABORIN---gdgocitb untuk lomba Software Development (gdgoc.ipb). Status: draf v1.*
+*Pengembangan baru dari proyek sebelumnya untuk lomba Software Development (gdgoc.ipb). Status: draf v1.*
 
 ## 1. Ringkasan
 
-**SIMPUL** (nama final dapat disesuaikan lewat konfigurasi, lihat bagian 14) adalah platform kampus untuk menghubungkan mahasiswa dengan grup belajar, organisasi, event, komunitas, dan tempat belajar melalui peta interaktif. Versi baru mempertahankan seluruh fitur inti dari repo asli, memperbarui UI/UX agar modern, bersih, dan ramah mobile, dan menambahkan **agen AI** yang bisa melakukan aksi nyata di dalam aplikasi dengan kontrol penuh di tangan manusia.
+**SIMPUL** adalah platform kampus untuk menghubungkan mahasiswa dengan grup belajar, organisasi, event, komunitas, dan tempat belajar melalui peta interaktif. Versi baru mempertahankan seluruh fitur inti dari repo asli, memperbarui UI/UX agar modern, bersih, dan ramah mobile, dan menambahkan **agen AI** yang bisa melakukan aksi nyata di dalam aplikasi dengan kontrol penuh di tangan manusia.
 
 ## 2. Masalah dan Pelanggan Utama
 
@@ -128,7 +128,7 @@ Jadwal per minggu ditentukan setelah deadline pengumpulan diketahui.
 
 ## 14. Identitas dan Penamaan
 
-Nama KOLABORIN akan diganti dengan nama yang benar-benar baru (tanpa kaitan dengan nama lama). Nama final belum dipilih.
+Nama produk: **SIMPUL**. Nama persona AI: **Kating** (kakak tingkat digital). Simpan di config, jangan hardcode.
 
 **Kriteria nama**
 - Bahasa bebas, yang penting enak diucapkan.

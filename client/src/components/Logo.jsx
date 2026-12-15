@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BRAND } from '../config/brand';
 
 export default function Logo({
@@ -7,26 +7,15 @@ export default function Logo({
   className = '',
   alt = BRAND.name,
 }) {
-  const [error, setError] = useState(false);
-  const src = '/simpul-logo.png';
-
-  if (error) {
-    return (
-      <span
-        className={`logo-fallback ${className}`}
-        style={{ fontWeight: 700, fontSize: '1.1rem', letterSpacing: '-0.02em', color: '#08254d' }}
-      >
-        {BRAND.name}
-      </span>
-    );
-  }
+  const isMark = variant === 'mark';
+  const src = isMark ? '/logo-simpul-compact.webp' : '/simpul-horizontal.webp';
 
   return (
     <img
       src={src}
       alt={alt}
-      width={variant === 'mark' ? 140 : 240}
-      height={variant === 'mark' ? 78 : 134}
+      width={isMark ? 617 : 1344}
+      height={isMark ? 617 : 756}
       style={{
         height: `${height}px`,
         width: 'auto',
@@ -34,7 +23,6 @@ export default function Logo({
         objectFit: 'contain',
       }}
       className={`logo-img ${className}`}
-      onError={() => setError(true)}
     />
   );
 }

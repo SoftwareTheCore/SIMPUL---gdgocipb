@@ -1,6 +1,6 @@
-# KOLABORIN
+# SIMPUL
 
-KOLABORIN membantu mahasiswa menemukan teman belajar, ruang kampus, komunitas, dan acara.
+SIMPUL membantu mahasiswa menemukan teman belajar, ruang kampus, komunitas, dan acara kampus dalam satu platform.
 
 ## Halaman utama
 

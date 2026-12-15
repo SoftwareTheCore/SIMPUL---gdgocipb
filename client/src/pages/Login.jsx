@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import api from '../api';
-import Logo from '../components/Logo';
 
 const CAMPUS_PROOF = [
   { initials: 'MK', label: 'Mikail · STEI' },
@@ -61,7 +60,13 @@ export default function Login() {
           {/* Left Brand Panel (SignIn6 split pattern) */}
           <div className="lc-brand-panel">
             <Link to="/" className="lc-panel-logo-wrap" aria-label="SIMPUL">
-              <Logo height={40} variant="horizontal" />
+              <img
+                className="lc-auth-logo"
+                src="/logo-simpul-compact.webp"
+                alt=""
+                width="44"
+                height="44"
+              />
             </Link>
 
             <h2 className="lc-panel-headline">
@@ -84,9 +89,21 @@ export default function Login() {
 
           {/* Right Form Panel */}
           <div className="lc-form-panel">
-            <Link to="/" className="lc-mobile-logo" aria-label="SIMPUL">
-              <Logo height={40} variant="horizontal" />
-            </Link>
+            <div className="lc-form-topbar">
+              <Link to="/" className="lc-back-button">
+                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                Kembali
+              </Link>
+              <Link to="/" className="lc-mobile-logo" aria-label="SIMPUL">
+                <img
+                  className="lc-auth-logo"
+                  src="/logo-simpul-compact.webp"
+                  alt=""
+                  width="44"
+                  height="44"
+                />
+              </Link>
+            </div>
 
             <div className="lc-form-header">
               <h1 className="lc-card-title">Masuk ke SIMPUL</h1>
@@ -241,9 +258,9 @@ const css = `
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: #f5f7fa;
-  color: #111827;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: #f7f6f4;
+  color: #1c1917;
+  font-family: var(--font-family);
   font-size: 14px;
   line-height: 22px;
   -webkit-font-smoothing: antialiased;
@@ -267,7 +284,7 @@ const css = `
   width: 100%;
   background-color: #ffffff;
   border-radius: 16px;
-  border: 1px solid rgba(17, 24, 39, 0.08);
+  border: 1px solid rgba(28, 25, 23, 0.08);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
@@ -283,7 +300,7 @@ const css = `
   flex-direction: column;
   justify-content: space-between;
   padding: 40px;
-  background: linear-gradient(180deg, #08254d 0%, #0d3266 100%);
+  background: linear-gradient(180deg, #c2410c 0%, #0d3266 100%);
   color: #ffffff;
 }
 @media (min-width: 768px) {
@@ -295,10 +312,13 @@ const css = `
   display: inline-flex;
   width: fit-content;
   align-items: center;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background-color: #ffffff;
   text-decoration: none;
+}
+.lc-auth-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 .lc-panel-headline {
   margin: auto 0 0;
@@ -323,8 +343,8 @@ const css = `
   height: 28px;
   border-radius: 9999px;
   background-color: #ffffff;
-  color: #08254d;
-  border: 2px solid #08254d;
+  color: #c2410c;
+  border: 2px solid #c2410c;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -349,6 +369,34 @@ const css = `
   padding: 32px;
   min-width: 0;
 }
+.lc-form-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lc-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.lc-back-button .material-symbols-outlined {
+  font-size: 18px;
+}
+.lc-back-button:hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.lc-back-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 .lc-mobile-logo {
   display: inline-flex;
   width: fit-content;
@@ -369,12 +417,12 @@ const css = `
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: #1c1917;
 }
 .lc-card-desc {
   margin: 0;
   font-size: 13px;
-  color: #4b5565;
+  color: #57534e;
   line-height: 20px;
 }
 
@@ -404,7 +452,7 @@ const css = `
 .lc-label {
   font-size: 13px;
   font-weight: 500;
-  color: #111827;
+  color: #1c1917;
 }
 .lc-label-row {
   display: flex;
@@ -419,7 +467,7 @@ const css = `
 .lc-input-icon {
   position: absolute;
   left: 12px;
-  color: #6b7487;
+  color: #78716c;
   pointer-events: none;
 }
 .lc-input {
@@ -427,9 +475,9 @@ const css = `
   height: 40px;
   padding: 0 12px 0 38px;
   border-radius: 8px;
-  background-color: #f5f7fa;
-  border: 1px solid rgba(17, 24, 39, 0.09);
-  color: #111827;
+  background-color: #f7f6f4;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  color: #1c1917;
   font-size: 14px;
   font-family: inherit;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -437,22 +485,22 @@ const css = `
 .lc-input:focus {
   outline: none;
   background-color: #ffffff;
-  border-color: #0068bd;
-  box-shadow: 0 0 0 3px rgba(0, 104, 189, 0.14);
+  border-color: #c2410c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
 }
 .lc-password-input {
   padding-right: 48px;
 }
 .lc-input-highlight {
-  background-color: #eef4fb !important;
-  border-color: #0068bd !important;
+  background-color: #fff4ed !important;
+  border-color: #c2410c !important;
 }
 .lc-eye-btn {
   position: absolute;
   right: 10px;
   background: transparent;
   border: none;
-  color: #6b7487;
+  color: #78716c;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -460,7 +508,7 @@ const css = `
   padding: 4px;
 }
 .lc-eye-btn:hover {
-  color: #111827;
+  color: #1c1917;
 }
 
 .lc-submit-btn {
@@ -468,7 +516,7 @@ const css = `
   margin-top: 4px;
   height: 40px;
   border-radius: 8px;
-  background-color: #08254d;
+  background-color: #c2410c;
   color: #ffffff;
   font-size: 14px;
   font-weight: 500;
@@ -506,11 +554,11 @@ const css = `
 .lc-divider-line {
   height: 1px;
   flex: 1;
-  background-color: rgba(17, 24, 39, 0.08);
+  background-color: rgba(28, 25, 23, 0.08);
 }
 .lc-divider-text {
   font-size: 12px;
-  color: #6b7487;
+  color: #78716c;
 }
 
 .lc-persona-list {
@@ -524,8 +572,8 @@ const css = `
   min-width: 0;
   padding: 8px 12px;
   border-radius: 8px;
-  background-color: #f5f7fa;
-  border: 1px solid rgba(17, 24, 39, 0.08);
+  background-color: #f7f6f4;
+  border: 1px solid rgba(28, 25, 23, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -535,8 +583,8 @@ const css = `
   transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lc-persona-item:hover {
-  background-color: #eef4fb;
-  border-color: #0068bd;
+  background-color: #fff4ed;
+  border-color: #c2410c;
 }
 .lc-persona-left {
   display: flex;
@@ -549,8 +597,8 @@ const css = `
   height: 28px;
   border-radius: 6px;
   background-color: #ffffff;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  color: #08254d;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  color: #c2410c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -566,11 +614,11 @@ const css = `
 .lc-persona-name {
   font-size: 13px;
   font-weight: 500;
-  color: #111827;
+  color: #1c1917;
 }
 .lc-persona-role {
   font-size: 12px;
-  color: #6b7487;
+  color: #78716c;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -586,26 +634,26 @@ const css = `
   }
 }
 .lc-persona-arrow {
-  color: #6b7487;
+  color: #78716c;
   transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lc-persona-item:hover .lc-persona-arrow {
-  color: #0068bd;
+  color: #c2410c;
 }
 
 .lc-footer-prompt {
   margin: 0;
   text-align: center;
   font-size: 13px;
-  color: #4b5565;
+  color: #57534e;
 }
 .lc-register-link {
   font-weight: 500;
-  color: #08254d;
+  color: #c2410c;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .lc-register-link:hover {
-  color: #0068bd;
+  color: #c2410c;
 }
 `;

@@ -50,8 +50,8 @@ export default function SimpulThreeCanvas() {
     const colors = new Float32Array(nodeCount * 3);
 
     const palette = [
-      new THREE.Color('#0068bd'),
-      new THREE.Color('#08254d'),
+      new THREE.Color('#ea580c'),
+      new THREE.Color('#c2410c'),
       new THREE.Color('#f97352'),
     ];
 
@@ -93,25 +93,13 @@ export default function SimpulThreeCanvas() {
     lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
 
     const lineMaterial = new THREE.LineBasicMaterial({
-      color: '#0068bd',
+      color: '#ea580c',
       transparent: true,
       opacity: 0.14,
     });
 
     const linesMesh = new THREE.LineSegments(lineGeometry, lineMaterial);
     rootGroup.add(linesMesh);
-
-    // 3. Subtle central intertwined knot ("Simpul")
-    const knotGeometry = new THREE.TorusKnotGeometry(3.2, 0.75, 96, 14, 2, 3);
-    const knotMaterial = new THREE.MeshBasicMaterial({
-      color: '#0068bd',
-      wireframe: true,
-      transparent: true,
-      opacity: 0.075,
-    });
-    const knotMesh = new THREE.Mesh(knotGeometry, knotMaterial);
-    knotMesh.position.set(window.innerWidth < 768 ? 0 : 4.2, 0.3, -2.5);
-    rootGroup.add(knotMesh);
 
     const updateConnections = () => {
       const posAttr = pointsGeometry.getAttribute('position');
@@ -197,10 +185,6 @@ export default function SimpulThreeCanvas() {
       rootGroup.rotation.y = pointer.x * 0.14 + scrollProgress * 0.65;
       rootGroup.rotation.x = pointer.y * 0.1 + scrollProgress * 0.25;
 
-      knotMesh.rotation.x += 0.0018;
-      knotMesh.rotation.y += 0.0024;
-      knotMesh.position.y = 0.3 - scrollProgress * 2.2;
-
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(animate);
     };
@@ -217,8 +201,6 @@ export default function SimpulThreeCanvas() {
       pointsMaterial.dispose();
       lineGeometry.dispose();
       lineMaterial.dispose();
-      knotGeometry.dispose();
-      knotMaterial.dispose();
       renderer.dispose();
       if (renderer.domElement && renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

@@ -4,14 +4,11 @@ const VBW = 1271;
 const VBH = 599;
 
 const RUIXEN_STOPS = [
-  { offset: 0, color: '#340B05' },
-  { offset: 0.1827, color: '#0358F7' },
-  { offset: 0.2837, color: '#5092C7' },
-  { offset: 0.4135, color: '#E1ECFE' },
-  { offset: 0.5866, color: '#FFD400' },
-  { offset: 0.6827, color: '#FA3D1D' },
-  { offset: 0.8029, color: '#FD02F5' },
-  { offset: 1, color: '#FFC0FD00' },
+  { offset: 0, color: '#7c2d12' },
+  { offset: 0.25, color: '#c2410c' },
+  { offset: 0.5, color: '#ea580c' },
+  { offset: 0.75, color: '#fed7aa' },
+  { offset: 1, color: '#fff4ed00' },
 ];
 
 function bellHeights(n, peak, valley) {

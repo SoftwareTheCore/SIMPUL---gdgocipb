@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import api from '../api';
-import Logo from '../components/Logo';
 
 const FACULTY_PROGRAMS = {
   STEI: {
@@ -203,7 +202,13 @@ export default function Register() {
           {/* Left Brand Panel (SignIn6 split pattern) */}
           <div className="rc-brand-panel">
             <Link to="/" className="rc-panel-logo-wrap" aria-label="SIMPUL">
-              <Logo height={40} variant="horizontal" />
+              <img
+                className="rc-auth-logo"
+                src="/logo-simpul-compact.webp"
+                alt=""
+                width="44"
+                height="44"
+              />
             </Link>
 
             <h2 className="rc-panel-headline">
@@ -224,9 +229,21 @@ export default function Register() {
 
           {/* Right Form Panel */}
           <div className="rc-form-panel">
-            <Link to="/" className="rc-mobile-logo" aria-label="SIMPUL">
-              <Logo height={40} variant="horizontal" />
-            </Link>
+            <div className="rc-form-topbar">
+              <Link to="/" className="rc-back-button">
+                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                Kembali
+              </Link>
+              <Link to="/" className="rc-mobile-logo" aria-label="SIMPUL">
+                <img
+                  className="rc-auth-logo"
+                  src="/logo-simpul-compact.webp"
+                  alt=""
+                  width="44"
+                  height="44"
+                />
+              </Link>
+            </div>
 
             <div className="rc-form-header">
               <h1 className="rc-card-title">
@@ -485,9 +502,9 @@ const css = `
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: #f5f7fa;
-  color: #111827;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: #f7f6f4;
+  color: #1c1917;
+  font-family: var(--font-family);
   font-size: 14px;
   line-height: 22px;
   -webkit-font-smoothing: antialiased;
@@ -513,7 +530,7 @@ const css = `
   border-radius: 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   overflow: hidden;
-  border: 1px solid rgba(17, 24, 39, 0.08);
+  border: 1px solid rgba(28, 25, 23, 0.08);
 }
 @media (min-width: 768px) {
   .rc-card {
@@ -527,7 +544,7 @@ const css = `
   flex-direction: column;
   justify-content: space-between;
   padding: 40px;
-  background: linear-gradient(180deg, #08254d 0%, #0d3266 100%);
+  background: linear-gradient(180deg, #c2410c 0%, #0d3266 100%);
   color: #ffffff;
 }
 @media (min-width: 768px) {
@@ -539,10 +556,13 @@ const css = `
   display: inline-flex;
   width: fit-content;
   align-items: center;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background-color: #ffffff;
   text-decoration: none;
+}
+.rc-auth-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 .rc-panel-headline {
   margin: auto 0 0;
@@ -567,8 +587,8 @@ const css = `
   height: 28px;
   border-radius: 9999px;
   background-color: #ffffff;
-  color: #08254d;
-  border: 2px solid #08254d;
+  color: #c2410c;
+  border: 2px solid #c2410c;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -592,6 +612,34 @@ const css = `
   gap: 16px;
   padding: 32px;
 }
+.rc-form-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rc-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.rc-back-button .material-symbols-outlined {
+  font-size: 18px;
+}
+.rc-back-button:hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.rc-back-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 .rc-mobile-logo {
   display: inline-flex;
   width: fit-content;
@@ -612,12 +660,12 @@ const css = `
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: #1c1917;
 }
 .rc-card-desc {
   margin: 0;
   font-size: 13px;
-  color: #4b5565;
+  color: #57534e;
   line-height: 20px;
 }
 
@@ -656,14 +704,14 @@ const css = `
 .rc-label {
   font-size: 13px;
   font-weight: 500;
-  color: #111827;
+  color: #1c1917;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 .rc-label-hint {
   font-size: 12px;
-  color: #6b7487;
+  color: #78716c;
   font-weight: 400;
 }
 .rc-label-row {
@@ -679,7 +727,7 @@ const css = `
 .rc-input-icon {
   position: absolute;
   left: 12px;
-  color: #6b7487;
+  color: #78716c;
   pointer-events: none;
 }
 .rc-input {
@@ -687,9 +735,9 @@ const css = `
   height: 44px;
   padding: 0 12px 0 40px;
   border-radius: 8px;
-  background-color: #f5f7fa;
-  border: 1px solid rgba(17, 24, 39, 0.09);
-  color: #111827;
+  background-color: #f7f6f4;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  color: #1c1917;
   font-size: 14px;
   font-family: inherit;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -703,8 +751,8 @@ const css = `
 .rc-input:focus {
   outline: none;
   background-color: #ffffff;
-  border-color: #0068bd;
-  box-shadow: 0 0 0 3px rgba(0, 104, 189, 0.14);
+  border-color: #c2410c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
 }
 
 .rc-select-wrapper {
@@ -717,9 +765,9 @@ const css = `
   height: 44px;
   padding: 0 32px 0 12px;
   border-radius: 8px;
-  background-color: #f5f7fa;
-  border: 1px solid rgba(17, 24, 39, 0.09);
-  color: #111827;
+  background-color: #f7f6f4;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  color: #1c1917;
   font-size: 14px;
   font-family: inherit;
   appearance: none;
@@ -729,13 +777,13 @@ const css = `
 .rc-select:focus {
   outline: none;
   background-color: #ffffff;
-  border-color: #0068bd;
-  box-shadow: 0 0 0 3px rgba(0, 104, 189, 0.14);
+  border-color: #c2410c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
 }
 .rc-select-arrow {
   position: absolute;
   right: 10px;
-  color: #6b7487;
+  color: #78716c;
   pointer-events: none;
 }
 
@@ -744,7 +792,7 @@ const css = `
   right: 12px;
   background: transparent;
   border: none;
-  color: #6b7487;
+  color: #78716c;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -752,7 +800,7 @@ const css = `
   padding: 4px;
 }
 .rc-eye-btn:hover {
-  color: #111827;
+  color: #1c1917;
 }
 
 .rc-strength-wrap {
@@ -780,7 +828,7 @@ const css = `
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: #4b5565;
+  color: #57534e;
 }
 
 .rc-terms-row {
@@ -793,13 +841,13 @@ const css = `
   width: 16px;
   height: 16px;
   margin-top: 3px;
-  accent-color: #0068bd;
+  accent-color: #c2410c;
   cursor: pointer;
   flex-shrink: 0;
 }
 .rc-terms-label {
   font-size: 13px;
-  color: #4b5565;
+  color: #57534e;
   line-height: 20px;
   cursor: pointer;
 }
@@ -809,7 +857,7 @@ const css = `
   margin-top: 4px;
   height: 44px;
   border-radius: 8px;
-  background-color: #08254d;
+  background-color: #c2410c;
   color: #ffffff;
   font-size: 14px;
   font-weight: 500;
@@ -843,15 +891,15 @@ const css = `
   margin: 0;
   text-align: center;
   font-size: 13px;
-  color: #4b5565;
+  color: #57534e;
 }
 .rc-login-link {
   font-weight: 500;
-  color: #08254d;
+  color: #c2410c;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .rc-login-link:hover {
-  color: #0068bd;
+  color: #c2410c;
 }
 `;

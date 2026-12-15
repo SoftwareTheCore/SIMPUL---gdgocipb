@@ -44,7 +44,8 @@ function SmoothScrollManager() {
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return undefined;
+    const isCompact = window.matchMedia('(max-width: 767px)').matches;
+    if (prefersReducedMotion || isCompact) return undefined;
 
     const lenis = new Lenis({
       duration: 1.05,

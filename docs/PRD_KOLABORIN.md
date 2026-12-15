@@ -1,6 +1,6 @@
-# SIMPUL (KOLABORIN versi baru): Product Requirements Document (PRD)
+# SIMPUL: Product Requirements Document (PRD) - Arsip Referensi
 
-**Version:** 2.1 (rebuild dari `SoftwareTheCore/KOLABORIN---gdgocitb` untuk `gdgoc.ipb`)  
+**Version:** 2.1 (arsip, pengembangan awal untuk `gdgoc.ipb`)  
 **Status of this document:** PRD teknis utama yang disesuaikan dengan [PRD_SIMPUL.md](PRD_SIMPUL.md) (identitas, konteks lomba, dan fitur agen AI human-in-the-loop). Everything needed to build the core prototype (data model, API, rules, UI layout, seed data, demo script) is inside this file, while the AI agent & competition scope are defined in `PRD_SIMPUL.md`.
 
 ---

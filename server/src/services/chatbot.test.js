@@ -33,7 +33,7 @@ const context = {
 };
 
 async function run() {
-  assert.strictEqual(normalizeText('  Hello, KOLABORIN! '), 'hello kolaborin');
+  assert.strictEqual(normalizeText('  Hello, SIMPUL! '), 'hello simpul');
   assert.strictEqual(RULES.length, 12);
 
   const messages = [

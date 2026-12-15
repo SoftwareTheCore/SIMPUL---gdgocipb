@@ -24,13 +24,13 @@ export default function OrganizationTrendChart({ data }) {
           dataKey="label"
           axisLine={false}
           tickLine={false}
-          tick={{ fill: '#6b7487', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
+          tick={{ fill: '#6b7487', fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}
         />
         <YAxis
           allowDecimals={false}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: '#6b7487', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
+          tick={{ fill: '#6b7487', fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}
         />
         <Tooltip
           contentStyle={{

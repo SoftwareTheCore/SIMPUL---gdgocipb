@@ -1,6 +1,6 @@
 export const BRAND = {
   name: 'SIMPUL',
-  legacyName: 'KOLABORIN',
+  legacyName: 'SIMPUL',
   aiPersona: 'Kating',
   tagline: 'Bangun Koneksi Kampus Lewat Kolaborasi & Inovasi',
   description:

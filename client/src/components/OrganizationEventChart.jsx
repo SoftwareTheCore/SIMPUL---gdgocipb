@@ -19,7 +19,7 @@ export default function OrganizationEventChart({ data }) {
           allowDecimals={false}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: '#6b7487', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
+          tick={{ fill: '#6b7487', fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}
         />
         <YAxis
           type="category"
@@ -27,7 +27,7 @@ export default function OrganizationEventChart({ data }) {
           width={120}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: '#4b5565', fontSize: 11 }}
+          tick={{ fill: '#4b5565', fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}
         />
         <Tooltip
           contentStyle={{

@@ -1,6 +1,6 @@
 /* SIMPUL Landing Page — UI/UX Pro Max Redesign
    Unified with dashboard design tokens (styles.css): Plus Jakarta Sans + JetBrains Mono,
-   #f5f7fa canvas, #ffffff cards, #0068bd primary, #08254d navy, #16a34a secondary.
+   #f7f6f4 canvas, #ffffff cards, #c2410c primary, #c2410c navy, #16a34a secondary.
    Mobile-first, WCAG AA contrast, 44px+ touch targets, reduced-motion safe. */
 
 .lp-page {
@@ -78,7 +78,7 @@
 
 .lp-btn-secondary:hover {
   background-color: var(--surface-container-low);
-  border-color: rgba(17, 24, 39, 0.18);
+  border-color: rgba(28, 25, 23, 0.18);
 }
 
 .lp-btn-ghost {
@@ -274,7 +274,7 @@
 
 .lp-hero-title {
   font-size: clamp(2rem, 4.5vw, 3.125rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.03em;
   color: var(--navy);
@@ -311,7 +311,7 @@
   display: block;
   font-family: var(--font-mono);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--navy);
 }
 
@@ -327,7 +327,7 @@
   backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow: 0 18px 40px -18px rgba(8, 37, 77, 0.16);
+  box-shadow: 0 18px 40px -18px rgba(194, 65, 12, 0.16);
   overflow: hidden;
 }
 
@@ -441,7 +441,7 @@
 .lp-status-badge {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   padding: 4px 10px;
   border-radius: var(--radius-full);
   white-space: nowrap;
@@ -526,7 +526,7 @@
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--primary);
@@ -535,7 +535,7 @@
 
 .lp-section-title {
   font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--navy);
@@ -644,7 +644,7 @@
 .lp-step-num {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--primary);
   background: var(--primary-soft);
   border-radius: var(--radius-full);
@@ -664,59 +664,145 @@
 }
 
 /* ==================== TESTIMONIALS ==================== */
-.lp-testi-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+.lp-marquee {
+  --lp-marquee-duration: 26s;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
 }
 
-.lp-testi-card {
+.lp-marquee::before,
+.lp-marquee::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: clamp(24px, 8vw, 120px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lp-marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg), transparent);
+}
+
+.lp-marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg), transparent);
+}
+
+.lp-marquee-row {
+  overflow: hidden;
+}
+
+.lp-marquee-row + .lp-marquee-row {
+  margin-top: 16px;
+}
+
+.lp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lp-marquee-scroll var(--lp-marquee-duration) linear infinite;
+  will-change: transform;
+}
+
+.lp-marquee-row--reverse .lp-marquee-track {
+  animation-direction: reverse;
+}
+
+.lp-marquee-row:hover .lp-marquee-track {
+  animation-play-state: paused;
+}
+
+.lp-marquee-item {
+  flex: 0 0 auto;
+  width: 16rem;
+  margin-right: 16px;
+}
+
+.lp-marquee-card {
+  height: 100%;
+  min-height: 8.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
 }
 
-.lp-testi-quote {
-  font-size: 0.9375rem;
-  color: var(--text);
-}
-
-.lp-testi-author {
+.lp-marquee-card-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-light);
+  gap: 0.5rem;
 }
 
-.lp-testi-avatar {
-  width: 40px;
-  height: 40px;
+.lp-marquee-avatar {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 0.875rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  object-fit: cover;
   flex-shrink: 0;
+  background: var(--primary-soft);
 }
 
-.lp-testi-name {
-  font-size: 0.9375rem;
+.lp-marquee-author {
+  min-width: 0;
+}
+
+.lp-marquee-name {
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--navy);
 }
 
-.lp-testi-role {
-  font-size: 0.8125rem;
+.lp-marquee-role {
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-marquee-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+@keyframes lp-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-marquee-track {
+    animation: none;
+  }
+
+  .lp-marquee-row {
+    overflow-x: auto;
+  }
+
+  .lp-marquee-item[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-marquee-item {
+    width: 14rem;
+  }
 }
 
 /* ==================== CTA BANNER & FOOTER ==================== */
@@ -734,7 +820,7 @@
 
 .lp-cta-banner h2 {
   font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   margin-bottom: 8px;
 }
@@ -865,7 +951,7 @@
   .lp-header.is-scrolled {
     top: 14px;
     max-width: 896px;
-    box-shadow: 0 10px 28px -12px rgba(8, 37, 77, 0.18);
+    box-shadow: 0 10px 28px -12px rgba(194, 65, 12, 0.18);
   }
 
   .lp-nav {
@@ -908,10 +994,6 @@
 
   .lp-steps-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .lp-testi-grid {
-    grid-template-columns: repeat(3, 1fr);
   }
 
   .lp-cta-banner {
