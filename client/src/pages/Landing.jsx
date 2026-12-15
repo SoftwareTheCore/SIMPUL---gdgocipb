@@ -1,1321 +1,567 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { BRAND } from '../config/brand';
 import Logo from '../components/Logo';
+import SimpulThreeCanvas from '../components/SimpulThreeCanvas';
+import './Landing.css';
+
+const DEMO_SPOTS = [
+  {
+    name: 'Perpustakaan Pusat',
+    meta: 'Lantai 2 • 40 kursi • Stopkontak & Wi-Fi kampus',
+    category: 'Tenang',
+    status: 'Tenang',
+    tone: 'ok',
+  },
+  {
+    name: 'Ruang Diskusi Common Room',
+    meta: 'Gedung Kuliah Bersama • 12 kursi • Whiteboard',
+    category: 'Diskusi',
+    status: 'Tersedia',
+    tone: 'info',
+  },
+  {
+    name: 'Kafe & Plaza Mahasiswa',
+    meta: 'Area Terbuka • 24 kursi • Colokan terbatas',
+    category: 'Diskusi',
+    status: 'Ramai',
+    tone: 'info',
+  },
+];
+
+const DEMO_PARTIES = [
+  {
+    name: 'Belajar Bareng Kalkulus II',
+    meta: 'Perpustakaan Pusat • 3/5 anggota • Mulai 15.30',
+    status: 'Terbuka',
+    tone: 'ok',
+  },
+  {
+    name: 'Tim Lomba UI/UX & AI Kampus',
+    meta: 'Ruang Diskusi • 2/4 anggota • Cari Frontend',
+    status: '2 Slot Lagi',
+    tone: 'info',
+  },
+];
+
+const BENTO_FEATURES = [
+  {
+    icon: 'radar',
+    title: 'Campus Radar Real-Time',
+    description:
+      'Pantau tingkat keramaian spot belajar, ketersediaan colokan, dan ruang diskusi langsung di peta interaktif kampus.',
+    tag: 'Peta Interaktif • Live Spot',
+    span2: true,
+  },
+  {
+    icon: 'verified_user',
+    title: `Asisten AI ${BRAND.aiPersona} (Human-in-the-Loop)`,
+    description:
+      'Agen AI mengusulkan pendaftaran grup, event, atau draft pengumuman dengan status pending. Semua aksi baru berjalan setelah kamu setujui.',
+    tag: 'Konfirmasi Manusia • Audit Log',
+    accent: true,
+  },
+  {
+    icon: 'groups',
+    title: 'Open Party & Grup Belajar',
+    description:
+      'Bentuk atau gabung sesi belajar mendadak dan tim proyek sesuai mata kuliah, minat, dan jadwal kosongmu.',
+    tag: 'Matchmaking Mahasiswa',
+  },
+  {
+    icon: 'forum',
+    title: 'Chat Hub Komunitas',
+    description:
+      'Terhubung dengan forum angkatan, UKM, dan komunitas belajar tanpa informasi tenggelam di grup chat acak.',
+    tag: 'Diskusi Terstruktur',
+  },
+  {
+    icon: 'qr_code_scanner',
+    title: 'Event Kampus & Tiket QR',
+    description:
+      'Temukan seminar, workshop, dan kompetisi terbaru lengkap dengan pendaftaran cepat serta check-in tiket QR.',
+    tag: 'Ticketing Terintegrasi',
+  },
+  {
+    icon: 'insights',
+    title: 'Workspace Organisasi',
+    description:
+      'Kelola profil organisasi, pantau analitik peserta, dan buat draft publikasi event dengan persetujuan pengurus.',
+    tag: 'Khusus Pengurus UKM/Ormawa',
+    span2: true,
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Daftar Akun Kampus',
+    desc: 'Buat akun mahasiswa atau organisasi dan lengkapi minat serta program studimu.',
+  },
+  {
+    num: '02',
+    title: 'Pantau Campus Radar',
+    desc: 'Lihat spot belajar paling kondusif, event aktif, dan Open Party di sekitar kampus.',
+  },
+  {
+    num: '03',
+    title: `Tanya Asisten ${BRAND.aiPersona}`,
+    desc: `Minta rekomendasi grup atau event. ${BRAND.aiPersona} menyiapkan usulan aksi berstatus pending.`,
+  },
+  {
+    num: '04',
+    title: 'Setujui & Berkolaborasi',
+    desc: 'Konfirmasi usulan dengan satu klik, lalu langsung belajar atau aktif di organisasi.',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    initials: 'NK',
+    name: 'Nadia Kusuma',
+    role: 'Mahasiswa Ilmu Komputer • Angkatan 2024',
+    quote:
+      'Sebagai mahasiswa baru, Campus Radar dan Open Party bantu banget cari tempat nugas tenang sekaligus teman belajar lintas kelas.',
+  },
+  {
+    initials: 'RP',
+    name: 'Raka Pratama',
+    role: 'Pengurus Divisi Acara • UKM Riset',
+    quote:
+      `Draft pengumuman dan jadwal event jadi lebih cepat lewat ${BRAND.aiPersona}, tapi tetap aman karena tidak pernah dipublikasikan tanpa persetujuan kami.`,
+  },
+  {
+    initials: 'SA',
+    name: 'Salsa Aurelia',
+    role: 'Mahasiswa Agribisnis • Angkatan 2025',
+    quote:
+      'Semua info event kampus, tiket QR, dan chat komunitas terkumpul rapi. Tampilannya ringan dan gampang dipakai dari HP.',
+  },
+];
 
 export default function Landing() {
-  const navigate = useNavigate();
-  const [filterSpot, setFilterSpot] = useState('Semua Spot');
-  const [emailInput, setEmailInput] = useState('');
-  const [activeSection, setActiveSection] = useState(
-    () => window.location.hash.slice(1) || 'landing-home'
-  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('radar');
+  const [spotFilter, setSpotFilter] = useState('Semua');
+  const [hitlState, setHitlState] = useState('pending');
 
-  useEffect(() => {
-    const updateActiveSection = () => {
-      setActiveSection(window.location.hash.slice(1) || 'landing-home');
-    };
-    window.addEventListener('hashchange', updateActiveSection);
-    return () => window.removeEventListener('hashchange', updateActiveSection);
-  }, []);
-
-  const navClass = (section) => (
-    `st-nav-item${activeSection === section ? ' st-nav-active' : ''}`
-  );
-
-  const spots = [
-    {
-      id: 1,
-      name: 'Central Library ITB',
-      sub: 'Gedung Perpustakaan Pusat',
-      tag: 'Area tenang',
-      tagIcon: 'volume_off',
-      capacity: '40 kursi',
-      facilities: 'Stopkontak meja',
-      condition: 'Tenang',
-      wifi: 'Wi-Fi kampus',
-      category: 'Silent Area',
-    },
-    {
-      id: 2,
-      name: 'Labtek V Discussion Room',
-      sub: 'Labtek V STEI Lt. 2',
-      tag: 'Diskusi kelompok',
-      tagIcon: 'groups',
-      capacity: '12 kursi',
-      facilities: 'Whiteboard & daya',
-      condition: 'Ruang diskusi',
-      wifi: 'Wi-Fi kampus',
-      category: 'Co-Working',
-    },
-    {
-      id: 3,
-      name: 'Kantin Borju (Boromeus)',
-      sub: 'Area Kantin Borju',
-      tag: 'Tempat santai',
-      tagIcon: 'restaurant',
-      capacity: '24 kursi',
-      facilities: 'Colokan terbatas',
-      condition: 'Makanan tersedia',
-      wifi: 'Wi-Fi publik',
-      category: 'Outdoor Cafe',
-    },
-    {
-      id: 4,
-      name: 'Taman Cinta Labtek VIII',
-      sub: 'Taman Labtek VIII',
-      tag: 'Ruang terbuka',
-      tagIcon: 'park',
-      capacity: '20 kursi',
-      facilities: 'Area terbuka',
-      condition: 'Udara terbuka',
-      wifi: 'Wi-Fi terbatas',
-      category: 'Co-Working',
-    },
-  ];
-
-  const filteredSpots =
-    filterSpot === 'Semua Spot'
-      ? spots
-      : spots.filter((s) => s.category === filterSpot);
-
-  const handleStartEmail = (e) => {
-    e.preventDefault();
-    navigate(`/register?email=${encodeURIComponent(emailInput)}`);
-  };
+  const visibleSpots =
+    spotFilter === 'Semua'
+      ? DEMO_SPOTS
+      : DEMO_SPOTS.filter((spot) => spot.category === spotFilter);
 
   return (
-    <div className="stitch-landing-wrapper">
-      <style>{css}</style>
+    <div className="lp-page" id="beranda">
+      <SimpulThreeCanvas />
+      {/* ==================== STICKY NAVBAR ==================== */}
+      <div className="lp-nav-wrap">
+        <nav className="lp-container lp-nav" aria-label="Navigasi Utama">
+          <Link className="lp-brand" to="/">
+            <Logo height={36} />
+          </Link>
 
-      <header className="st-header">
-        <div className="st-header-inner">
-          <div className="st-header-left">
-            <Link to="/" className="st-brand" aria-label="KOLABORIN">
-              <Logo height={40} variant="horizontal" />
-            </Link>
-
-            <nav className="st-nav" aria-label="Navigasi utama">
-              <a
-                href="#landing-home"
-                className={navClass('landing-home')}
-                aria-current={activeSection === 'landing-home' ? 'location' : undefined}
-              >
-                Home
-              </a>
-              <a
-                href="#campus-radar"
-                className={navClass('campus-radar')}
-                aria-current={activeSection === 'campus-radar' ? 'location' : undefined}
-              >
-                Campus Radar
-              </a>
-              <a
-                href="#feature-open-party"
-                className={navClass('feature-open-party')}
-                aria-current={activeSection === 'feature-open-party' ? 'location' : undefined}
-              >
-                Open Party
-              </a>
-              <a
-                href="#feature-chat-hub"
-                className={navClass('feature-chat-hub')}
-                aria-current={activeSection === 'feature-chat-hub' ? 'location' : undefined}
-              >
-                Chat Hub
-              </a>
-              <a
-                href="#feature-events"
-                className={navClass('feature-events')}
-                aria-current={activeSection === 'feature-events' ? 'location' : undefined}
-              >
-                Events
-              </a>
-            </nav>
+          <div className="lp-nav-links">
+            <a className="lp-nav-link" href="#fitur">Fitur</a>
+            <a className="lp-nav-link" href="#alur">Cara Kerja</a>
+            <a className="lp-nav-link" href="#testimoni">Testimoni</a>
           </div>
 
-          <div className="st-header-right">
-            <div className="st-header-auth-buttons">
-              <Link to="/login" className="st-btn-ghost">Masuk</Link>
-              <Link to="/register" className="st-btn-primary">Daftar Akun</Link>
+          <div className="lp-nav-actions">
+            <Link className="lp-btn lp-btn-ghost" to="/login">Masuk</Link>
+            <Link className="lp-btn lp-btn-primary" to="/register">Daftar Gratis</Link>
+          </div>
+
+          <button
+            type="button"
+            className="lp-menu-btn"
+            aria-label="Buka menu navigasi"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">
+              {mobileMenuOpen ? 'close' : 'menu'}
+            </span>
+          </button>
+        </nav>
+
+        {mobileMenuOpen && (
+          <div className="lp-mobile-drawer">
+            <a href="#fitur" onClick={() => setMobileMenuOpen(false)}>Fitur</a>
+            <a href="#alur" onClick={() => setMobileMenuOpen(false)}>Cara Kerja</a>
+            <a href="#testimoni" onClick={() => setMobileMenuOpen(false)}>Testimoni</a>
+            <div className="lp-mobile-drawer-actions">
+              <Link
+                className="lp-btn lp-btn-secondary"
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Masuk
+              </Link>
+              <Link
+                className="lp-btn lp-btn-primary"
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Daftar
+              </Link>
             </div>
           </div>
-        </div>
-      </header>
+        )}
+      </div>
 
-      <main className="st-main">
-        <section className="st-hero-section" id="landing-home">
-          <div className="st-container">
-            <div className="st-hero-grid">
-              <div className="st-hero-copy">
-                <span className="st-eyebrow-label">Platform kolaborasi kampus ITB</span>
+      <main>
+        {/* ==================== HERO + INTERACTIVE DEMO ==================== */}
+        <section className="lp-hero">
+          <div className="lp-container lp-hero-grid">
+            <div>
+              <span className="lp-pill">
+                <span className="lp-live-dot" aria-hidden="true" />
+                <span>Platform Kolaborasi Kampus &amp; AI Terkendali</span>
+              </span>
 
-                <h1 className="st-hero-title">
-                  Temukan teman belajar dan ruang kampus dalam satu tempat
-                </h1>
+              <h1 className="lp-hero-title">
+                Temukan sirkel belajar, event, &amp; spot kampus dalam <span>satu simpul.</span>
+              </h1>
 
-                <p className="st-hero-subtitle">
-                  Cek fasilitas tempat di Campus Radar, bentuk kelompok belajar lewat Open Party, diskusikan mata kuliah di Chat Hub, dan kelola tiket event kampus.
-                </p>
+              <p className="lp-hero-sub">
+                {BRAND.name} menghubungkan mahasiswa dengan grup belajar, organisasi, dan peta
+                spot kampus real-time, didampingi asisten AI {BRAND.aiPersona} yang selalu meminta
+                persetujuanmu sebelum bertindak.
+              </p>
 
-                <div className="st-hero-actions">
-                  <Link to="/login" className="st-cta-primary">
-                    <span>Mulai Jelajah Kampus</span>
-                    <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                  </Link>
-                  <Link to="/organization-profile" className="st-cta-secondary">
-                    <span className="material-symbols-outlined" aria-hidden="true">domain_verification</span>
-                    <span>Pelajari Fitur Organisasi</span>
-                  </Link>
-                </div>
-
-                <p className="st-campus-note">
-                  Daftar dengan email kampus Anda, lalu pilih fakultas dan program studi atau isi informasi kampus secara manual.
-                </p>
+              <div className="lp-hero-cta">
+                <Link className="lp-btn lp-btn-primary" to="/register">
+                  <span>Mulai Gratis</span>
+                  <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </Link>
+                <Link className="lp-btn lp-btn-secondary" to="/login">
+                  <span className="material-symbols-outlined" aria-hidden="true">login</span>
+                  <span>Masuk Akun</span>
+                </Link>
               </div>
 
-              <div className="st-hero-preview">
-                <div className="st-preview-card">
-                  <div className="st-preview-topbar">
-                    <span className="st-preview-tag">Campus Radar · Contoh lokasi</span>
-                    <span className="st-preview-meta">6.8915° S, 107.6107° E</span>
-                  </div>
+              <div className="lp-hero-metrics">
+                <div>
+                  <span className="lp-metric-val">150+</span>
+                  <span className="lp-metric-lbl">Spot Kampus</span>
+                </div>
+                <div>
+                  <span className="lp-metric-val">56+</span>
+                  <span className="lp-metric-lbl">Organisasi Aktif</span>
+                </div>
+                <div>
+                  <span className="lp-metric-val">100%</span>
+                  <span className="lp-metric-lbl">Kendali Manusia</span>
+                </div>
+              </div>
+            </div>
 
-                  <div className="st-map-preview-canvas">
-                    <svg viewBox="0 0 500 240" preserveAspectRatio="none" className="st-map-svg" aria-hidden="true">
-                      <defs>
-                        <pattern id="radarGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(17,24,39,0.05)" strokeWidth="1" />
-                        </pattern>
-                      </defs>
-                      <rect width="500" height="240" fill="url(#radarGrid)" />
-                      <g stroke="rgba(8,37,77,0.10)" strokeLinecap="round" fill="none">
-                        <path d="M-20 48 L520 218" strokeWidth="28" />
-                        <path d="M490 -10 L140 250" strokeWidth="22" />
-                      </g>
-                      <g stroke="#0068bd" strokeLinecap="round" fill="none" opacity="0.45">
-                        <path d="M64 162 L396 74" strokeWidth="2.5" strokeDasharray="5 5" />
-                        <path d="M258 142 L488 228" strokeWidth="2" />
-                      </g>
-                    </svg>
+            {/* Interactive Product Preview */}
+            <div className="lp-demo-card" aria-label="Pratinjau interaktif fitur platform">
+              <div className="lp-demo-topbar">
+                <div className="lp-demo-tabs" role="tablist" aria-label="Pilih mode pratinjau">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'radar'}
+                    className="lp-demo-tab"
+                    onClick={() => setActiveTab('radar')}
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">radar</span>
+                    <span>Campus Radar</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'ai'}
+                    className="lp-demo-tab"
+                    onClick={() => setActiveTab('ai')}
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">verified_user</span>
+                    <span>AI {BRAND.aiPersona}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'party'}
+                    className="lp-demo-tab"
+                    onClick={() => setActiveTab('party')}
+                  >
+                    <span className="material-symbols-outlined" aria-hidden="true">groups</span>
+                    <span>Open Party</span>
+                  </button>
+                </div>
+              </div>
 
-                    <button type="button" className="st-floating-beacon beacon-1" onClick={() => navigate('/login')}>
-                      <span className="st-beacon-dot st-dot-navy" />
-                      <div className="st-beacon-info">
-                        <span className="st-beacon-title">Perpustakaan Pusat</span>
-                        <span className="st-beacon-sub">Area baca · 40 kursi</span>
+              <div className="lp-demo-body">
+                {activeTab === 'radar' && (
+                  <div>
+                    <div className="lp-demo-filter-row">
+                      <div className="lp-chip-group">
+                        {['Semua', 'Tenang', 'Diskusi'].map((filter) => (
+                          <button
+                            key={filter}
+                            type="button"
+                            className={`lp-chip${spotFilter === filter ? ' is-active' : ''}`}
+                            onClick={() => setSpotFilter(filter)}
+                          >
+                            {filter}
+                          </button>
+                        ))}
                       </div>
-                    </button>
+                      <span className="lp-mono" style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        {visibleSpots.length} spot tampil
+                      </span>
+                    </div>
 
-                    <button type="button" className="st-floating-beacon beacon-2" onClick={() => navigate('/login')}>
-                      <span className="st-beacon-dot st-dot-cobalt" />
-                      <div className="st-beacon-info">
-                        <span className="st-beacon-title">Labtek V Discussion Room</span>
-                        <span className="st-beacon-sub">Ruang diskusi · 12 kursi</span>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="st-study-card">
-                    <div className="st-study-left">
-                      <div className="st-study-icon">
-                        <span className="material-symbols-outlined" aria-hidden="true">groups</span>
-                      </div>
-                      <div className="st-study-info">
-                        <div className="st-study-heading">
-                          <span className="st-study-title">Open Party Study Group</span>
-                          <span className="st-study-badge">Contoh sesi</span>
+                    <div className="lp-spot-list">
+                      {visibleSpots.map((spot) => (
+                        <div className="lp-spot-row" key={spot.name}>
+                          <div>
+                            <div className="lp-spot-name">{spot.name}</div>
+                            <div className="lp-spot-meta">{spot.meta}</div>
+                          </div>
+                          <span className={`lp-status-badge lp-status-${spot.tone}`}>
+                            {spot.status}
+                          </span>
                         </div>
-                        <div className="st-study-meta">
-                          <span>Topik mata kuliah, jadwal, kapasitas, dan check-in QR</span>
-                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'ai' && (
+                  <div>
+                    <div className="lp-hitl-prompt">
+                      <strong>Kamu:</strong> &ldquo;Carikan grup belajar Kalkulus II yang mulai sore ini dan ajukan gabung.&rdquo;
+                    </div>
+
+                    <div className="lp-hitl-card">
+                      <div className="lp-hitl-head">
+                        <span className="lp-hitl-title">
+                          Usulan Aksi: Gabung Grup Belajar
+                        </span>
+                        <span className="lp-status-badge lp-status-info">
+                          {hitlState === 'pending' && 'STATUS: PENDING'}
+                          {hitlState === 'approved' && 'DISETUJUI'}
+                          {hitlState === 'rejected' && 'DITOLAK'}
+                        </span>
+                      </div>
+                      <p className="lp-hitl-detail">
+                        {BRAND.aiPersona} menemukan <strong>Belajar Bareng Kalkulus II</strong> di
+                        Perpustakaan Pusat (15.30). Eksekusi menunggu konfirmasimu.
+                      </p>
+
+                      <div className="lp-hitl-actions">
+                        {hitlState === 'pending' ? (
+                          <>
+                            <button
+                              type="button"
+                              className="lp-btn lp-btn-primary"
+                              onClick={() => setHitlState('approved')}
+                            >
+                              Setujui Aksi
+                            </button>
+                            <button
+                              type="button"
+                              className="lp-btn lp-btn-secondary"
+                              onClick={() => setHitlState('rejected')}
+                            >
+                              Tolak
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="lp-btn lp-btn-secondary"
+                            onClick={() => setHitlState('pending')}
+                          >
+                            Reset Simulasi
+                          </button>
+                        )}
                       </div>
                     </div>
-                    <button type="button" onClick={() => navigate('/login')} className="st-study-join-btn">
-                      <span>Lihat Sesi</span>
-                      <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                    </button>
                   </div>
-                </div>
+                )}
+
+                {activeTab === 'party' && (
+                  <div className="lp-spot-list">
+                    {DEMO_PARTIES.map((party) => (
+                      <div className="lp-spot-row" key={party.name}>
+                        <div>
+                          <div className="lp-spot-name">{party.name}</div>
+                          <div className="lp-spot-meta">{party.meta}</div>
+                        </div>
+                        <span className={`lp-status-badge lp-status-${party.tone}`}>
+                          {party.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </section>
 
-        <section className="st-metrics-section">
-          <div className="st-container">
-            <div className="st-metrics-grid">
-              <div className="st-metric-item">
-                <span className="st-metric-num">1 akun</span>
-                <span className="st-metric-title">Untuk semua fitur</span>
-                <span className="st-metric-sub">Study group, komunitas, dan event</span>
-              </div>
-              <div className="st-metric-item">
-                <span className="st-metric-num">12</span>
-                <span className="st-metric-title">Fakultas / sekolah ITB</span>
-                <span className="st-metric-sub">Prodi menyesuaikan fakultas yang dipilih</span>
-              </div>
-              <div className="st-metric-item">
-                <span className="st-metric-num">1–5</span>
-                <span className="st-metric-title">Rating Campus Radar</span>
-                <span className="st-metric-sub">Ulasan per tempat belajar</span>
-              </div>
-              <div className="st-metric-item">
-                <span className="st-metric-num">QR</span>
-                <span className="st-metric-title">Check-in kehadiran</span>
-                <span className="st-metric-sub">Open Party dan tiket event</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="st-pillars-section">
-          <div className="st-container">
-            <div className="st-pillars-head">
-              <div>
-                <span className="st-pillar-kicker">Alur kerja kampus</span>
-                <h2 className="st-pillar-heading">Kebutuhan belajar dan organisasi dalam satu alur</h2>
-              </div>
-              <p className="st-pillar-sub">
-                Mulai dari mencari ruang belajar, membentuk kelompok studi, hingga mengelola kegiatan mahasiswa.
+        {/* ==================== BENTO GRID FITUR ==================== */}
+        <section className="lp-section" id="fitur">
+          <div className="lp-container">
+            <div className="lp-section-head">
+              <span className="lp-eyebrow">Ekosistem Terintegrasi</span>
+              <h2 className="lp-section-title">
+                Dirancang agar mahasiswa baru cepat nyambung dengan kampusnya
+              </h2>
+              <p className="lp-section-sub">
+                Satu antarmuka yang konsisten dari halaman utama hingga dashboard, tanpa clutter
+                dan tetap aman dengan kontrol manusia.
               </p>
             </div>
 
-            <div className="st-pillars-grid">
-              <Link to="/login" className="st-pillar-card">
-                <div>
-                  <div className="st-pillar-icon-box">
-                    <span className="material-symbols-outlined" aria-hidden="true">radar</span>
+            <div className="lp-bento-grid">
+              {BENTO_FEATURES.map((feat) => (
+                <article
+                  key={feat.title}
+                  className={`lp-bento-card${feat.span2 ? ' lp-bento-span-2' : ''}${feat.accent ? ' lp-bento-card--accent' : ''}`}
+                >
+                  <div className="lp-icon-box">
+                    <span className="material-symbols-outlined" aria-hidden="true">
+                      {feat.icon}
+                    </span>
                   </div>
-                  <span className="st-pillar-tag">Info lokasi &amp; fasilitas</span>
-                  <h3 className="st-pillar-title">Campus Radar &amp; Info Lokasi</h3>
-                  <p className="st-pillar-desc">
-                    Filter jenis spot, lalu lihat deskripsi, kapasitas tempat duduk, fasilitas Wi-Fi dan stopkontak, serta rating lokasi.
-                  </p>
-                </div>
-                <div className="st-pillar-link">
-                  <span>Lihat peta kampus</span>
-                  <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </div>
-              </Link>
-
-              <Link to="/login" className="st-pillar-card" id="feature-open-party">
-                <div>
-                  <div className="st-pillar-icon-box">
-                    <span className="material-symbols-outlined" aria-hidden="true">group_add</span>
-                  </div>
-                  <span className="st-pillar-tag">Sesi belajar terbuka</span>
-                  <h3 className="st-pillar-title">Open Party Study Groups</h3>
-                  <p className="st-pillar-desc">
-                    Temukan sesi belajar berdasarkan mata kuliah dan waktu, cek kapasitas sebelum bergabung, lalu gunakan QR untuk check-in.
-                  </p>
-                </div>
-                <div className="st-pillar-link">
-                  <span>Jelajahi Open Party</span>
-                  <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </div>
-              </Link>
-
-              <Link to="/login" className="st-pillar-card" id="feature-chat-hub">
-                <div>
-                  <div className="st-pillar-icon-box">
-                    <span className="material-symbols-outlined" aria-hidden="true">forum</span>
-                  </div>
-                  <span className="st-pillar-tag">Komunitas terarah</span>
-                  <h3 className="st-pillar-title">Chat Hub &amp; Komunitas</h3>
-                  <p className="st-pillar-desc">
-                    Bergabung ke komunitas kampus, diskusikan tugas di ruang obrolan, dan ikuti pengumuman dari pengelola.
-                  </p>
-                </div>
-                <div className="st-pillar-link">
-                  <span>Buka Chat Hub</span>
-                  <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </div>
-              </Link>
-
-              <Link to="/login" className="st-pillar-card" id="feature-events">
-                <div>
-                  <div className="st-pillar-icon-box">
-                    <span className="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
-                  </div>
-                  <span className="st-pillar-tag">Tiket QR</span>
-                  <h3 className="st-pillar-title">Event Kampus &amp; Tiket</h3>
-                  <p className="st-pillar-desc">
-                    Temukan seminar, workshop, atau kompetisi; daftar, pantau status pengajuan, lalu gunakan tiket QR saat check-in.
-                  </p>
-                </div>
-                <div className="st-pillar-link">
-                  <span>Cari event kampus</span>
-                  <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="st-spots-section" id="campus-radar">
-          <div className="st-container">
-            <div className="st-spots-header">
-              <div>
-                <span className="st-feed-text">Contoh informasi Campus Radar</span>
-                <h2 className="st-spots-heading">Pilih spot belajar yang sesuai</h2>
-                <p className="st-spots-subtitle">
-                  Ringkasan fasilitas yang membantu mahasiswa memilih tempat berdasarkan kapasitas, daya listrik, dan kondisi area.
-                </p>
-              </div>
-
-              <div className="st-filter-group">
-                {['Semua Spot', 'Silent Area', 'Co-Working', 'Outdoor Cafe'].map((cat) => (
-                  <button
-                    type="button"
-                    key={cat}
-                    onClick={() => setFilterSpot(cat)}
-                    className={`st-filter-btn ${filterSpot === cat ? 'st-filter-active' : ''}`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="st-spots-grid">
-              {filteredSpots.map((spot) => (
-                <div key={spot.id} className="st-spot-card">
-                  <div className="st-spot-body">
-                    <div className="st-spot-top">
-                      <span className="st-occ-pill">{spot.category}</span>
-                      <div className="st-spot-tag">
-                        <span className="material-symbols-outlined" aria-hidden="true">{spot.tagIcon}</span>
-                        <span>{spot.tag}</span>
-                      </div>
-                    </div>
-
-                    <h3 className="st-spot-name">{spot.name}</h3>
-                    <p className="st-spot-loc">{spot.sub}</p>
-
-                    <div className="st-spot-matrix">
-                      <div>
-                        <b>{spot.capacity}</b>
-                        <span>Kapasitas</span>
-                      </div>
-                      <div>
-                        <b>{spot.facilities}</b>
-                        <span>Fasilitas</span>
-                      </div>
-                      <div>
-                        <b>{spot.condition}</b>
-                        <span>Kondisi area</span>
-                      </div>
-                    </div>
-
-                    <div className="st-spot-bottom">
-                      <span className="st-wifi-badge">
-                        <span className="material-symbols-outlined" aria-hidden="true">wifi</span>
-                        {spot.wifi}
-                      </span>
-                      <button type="button" onClick={() => navigate('/login')} className="st-spot-action">
-                        Detail meja →
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                  <h3 className="lp-bento-title">{feat.title}</h3>
+                  <p className="lp-bento-desc">{feat.description}</p>
+                  <span className="lp-bento-tag">{feat.tag}</span>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="st-cta-section">
-          <div className="st-container">
-            <div className="st-cta-banner">
-              <div className="st-cta-content">
-                <span className="st-cta-kicker">Mulai dengan email kampus</span>
-                <h2 className="st-cta-heading">Siap bergabung dengan ruang kolaborasi kampus</h2>
-                <p className="st-cta-desc">
-                  Jelajahi tempat belajar, komunitas kampus, dan tiket kegiatan dengan akun mahasiswa atau organisasi Anda.
-                </p>
+        {/* ==================== ALUR HUMAN-IN-THE-LOOP ==================== */}
+        <section className="lp-section" id="alur">
+          <div className="lp-container">
+            <div className="lp-section-head lp-section-head--center">
+              <span className="lp-eyebrow">Alur Kolaborasi</span>
+              <h2 className="lp-section-title">
+                Dari cari teman belajar sampai aksi AI yang terkendali
+              </h2>
+              <p className="lp-section-sub">
+                Empat langkah ringkas untuk mulai aktif di komunitas kampus tanpa khawatir AI
+                bertindak sendiri.
+              </p>
+            </div>
 
-                <form onSubmit={handleStartEmail} className="st-cta-form">
-                  <div className="st-cta-input-box">
-                    <span className="material-symbols-outlined st-cta-icon" aria-hidden="true">mail</span>
-                    <input
-                      type="email"
-                      required
-                      placeholder="nama@kampus.ac.id"
-                      value={emailInput}
-                      onChange={(e) => setEmailInput(e.target.value)}
-                      className="st-cta-input"
-                    />
+            <div className="lp-steps-grid">
+              {WORKFLOW_STEPS.map((step) => (
+                <article className="lp-step-card" key={step.num}>
+                  <span className="lp-step-num">{step.num}</span>
+                  <h3 className="lp-step-title">{step.title}</h3>
+                  <p className="lp-step-desc">{step.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ==================== TESTIMONI ==================== */}
+        <section className="lp-section" id="testimoni">
+          <div className="lp-container">
+            <div className="lp-section-head">
+              <span className="lp-eyebrow">Pengalaman Pengguna</span>
+              <h2 className="lp-section-title">Dipakai mahasiswa dan pengurus organisasi</h2>
+            </div>
+
+            <div className="lp-testi-grid">
+              {TESTIMONIALS.map((item) => (
+                <article className="lp-testi-card" key={item.name}>
+                  <p className="lp-testi-quote">&ldquo;{item.quote}&rdquo;</p>
+                  <div className="lp-testi-author">
+                    <div className="lp-testi-avatar" aria-hidden="true">
+                      {item.initials}
+                    </div>
+                    <div>
+                      <div className="lp-testi-name">{item.name}</div>
+                      <div className="lp-testi-role">{item.role}</div>
+                    </div>
                   </div>
-                  <button type="submit" className="st-cta-submit">
-                    <span>Gabung Sekarang</span>
-                    <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-                  </button>
-                </form>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                <p className="st-cta-legal">
-                  Daftar dengan email kampus dan kata sandi · Fakultas lain dapat diisi manual
+        {/* ==================== CTA BANNER ==================== */}
+        <section className="lp-section">
+          <div className="lp-container">
+            <div className="lp-cta-banner">
+              <div>
+                <h2>Siap bangun lingkaran belajarmu di {BRAND.name}?</h2>
+                <p>
+                  Gratis untuk mahasiswa dan organisasi kampus. Daftar sekarang dan jelajahi
+                  Campus Radar serta asisten AI {BRAND.aiPersona}.
                 </p>
+              </div>
+              <div className="lp-cta-actions">
+                <Link className="lp-btn lp-btn-white" to="/register">
+                  Daftar Sekarang
+                </Link>
+                <Link className="lp-btn lp-btn-secondary" to="/login">
+                  Masuk
+                </Link>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="st-footer">
-        <div className="st-container st-footer-inner">
-          <div className="st-footer-left">
-            <Logo height={36} variant="horizontal" />
-            <span className="st-footer-sep">·</span>
-            <span>Platform kolaborasi kampus</span>
+      {/* ==================== FOOTER ==================== */}
+      <footer className="lp-footer">
+        <div className="lp-container">
+          <div className="lp-footer-grid">
+            <div>
+              <Link className="lp-brand" to="/">
+                <Logo height={40} />
+              </Link>
+              <p className="lp-footer-desc">{BRAND.description}</p>
+            </div>
+
+            <div className="lp-footer-col">
+              <h3>Navigasi</h3>
+              <ul>
+                <li><a href="#beranda">Beranda</a></li>
+                <li><a href="#fitur">Fitur</a></li>
+                <li><a href="#alur">Cara Kerja</a></li>
+                <li><a href="#testimoni">Testimoni</a></li>
+              </ul>
+            </div>
+
+            <div className="lp-footer-col">
+              <h3>Fitur Utama</h3>
+              <ul>
+                <li><Link to="/login">Campus Radar</Link></li>
+                <li><Link to="/login">Open Party</Link></li>
+                <li><Link to="/login">Asisten {BRAND.aiPersona}</Link></li>
+                <li><Link to="/login">Event Kampus</Link></li>
+              </ul>
+            </div>
+
+            <div className="lp-footer-col">
+              <h3>Akun</h3>
+              <ul>
+                <li><Link to="/login">Masuk</Link></li>
+                <li><Link to="/register">Daftar Mahasiswa</Link></li>
+                <li><Link to="/register">Daftar Organisasi</Link></li>
+              </ul>
+            </div>
           </div>
 
-          <div className="st-footer-links">
-            <span className="st-footer-link">Pedoman Komunitas</span>
-            <span className="st-footer-link">Keamanan Kampus</span>
-            <span className="st-footer-link">Privasi</span>
+          <div className="lp-footer-bottom">
+            <span>{BRAND.name} — Platform Kolaborasi Mahasiswa</span>
+            <span className="lp-mono">Plus Jakarta Sans • Human-in-the-Loop AI</span>
           </div>
-
-          <div className="st-footer-right">© 2026 KOLABORIN</div>
         </div>
       </footer>
     </div>
   );
 }
-
-const css = `
-.stitch-landing-wrapper {
-  background-color: #f5f7fa;
-  color: #111827;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
-.stitch-landing-wrapper * {
-  box-sizing: border-box;
-}
-.stitch-landing-wrapper .material-symbols-outlined {
-  font-size: 18px;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
-}
-
-.st-container {
-  width: min(1280px, 100% - 3rem);
-  margin-inline: auto;
-}
-
-/* Header */
-.st-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 68px;
-  background-color: #ffffff;
-  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
-  z-index: 100;
-}
-.st-header-inner {
-  height: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.st-header-left {
-  display: flex;
-  align-items: center;
-  gap: 2.5rem;
-}
-.st-brand {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-.st-nav {
-  display: none;
-  align-items: center;
-  gap: 1.5rem;
-}
-@media (min-width: 768px) {
-  .st-nav { display: flex; }
-}
-.st-nav-item {
-  color: #4b5565;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 22px 0;
-  border-bottom: 2px solid transparent;
-  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-nav-item:hover { color: #111827; }
-.st-nav-active {
-  color: #08254d;
-  border-bottom-color: #0068bd;
-}
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
-
-.st-header-auth-buttons {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.st-btn-ghost {
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #4b5565;
-  text-decoration: none;
-  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-btn-ghost:hover {
-  color: #111827;
-  background: #eceff4;
-}
-.st-btn-primary {
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #ffffff;
-  background: #08254d;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-btn-primary:hover {
-  background: #0d3266;
-}
-@media (max-width: 360px) {
-  .st-header-inner { padding: 0 12px; }
-  .st-header-auth-buttons { gap: 6px; }
-  .st-btn-ghost { padding-inline: 8px; }
-  .st-btn-primary { padding-inline: 10px; }
-}
-
-/* Main */
-.st-main {
-  padding-top: 68px;
-}
-
-/* Hero */
-.st-hero-section {
-  padding: 4rem 0 5rem;
-}
-.st-hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-  align-items: center;
-}
-@media (min-width: 1024px) {
-  .st-hero-grid { grid-template-columns: 1fr 1fr; }
-}
-
-.st-eyebrow-label {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 500;
-  color: #0068bd;
-}
-
-.st-hero-title {
-  margin: 12px 0 0;
-  font-size: clamp(36px, 4.5vw, 52px);
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  color: #08254d;
-}
-.st-hero-subtitle {
-  margin: 20px 0 0;
-  font-size: 18px;
-  line-height: 28px;
-  color: #4b5565;
-  max-width: 34rem;
-}
-.st-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-.st-cta-primary {
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 20px;
-  border-radius: 8px;
-  background-color: #08254d;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 500;
-  font-family: inherit;
-  border: none;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-cta-primary:hover {
-  background-color: #0d3266;
-}
-.st-cta-primary:active {
-  transform: scale(0.98);
-}
-.st-cta-secondary {
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 20px;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #111827;
-  font-size: 14px;
-  font-weight: 500;
-  font-family: inherit;
-  border: 1px solid rgba(17, 24, 39, 0.12);
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-  text-decoration: none;
-}
-.st-cta-secondary:hover {
-  background-color: #eceff4;
-  border-color: rgba(17, 24, 39, 0.2);
-}
-.st-cta-primary:focus-visible,
-.st-cta-secondary:focus-visible,
-.st-pillar-card:focus-visible {
-  outline: 3px solid #0068bd;
-  outline-offset: 3px;
-}
-
-.st-campus-note {
-  margin: 16px 0 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: #6b7487;
-  max-width: 34rem;
-}
-
-/* Hero Preview Card */
-.st-preview-card {
-  background: #ffffff;
-  padding: 16px;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.st-preview-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px;
-}
-.st-preview-tag {
-  font-size: 12px;
-  font-weight: 500;
-  color: #4b5565;
-}
-.st-preview-meta {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  color: #6b7487;
-  font-variant-numeric: tabular-nums;
-}
-
-.st-map-preview-canvas {
-  position: relative;
-  width: 100%;
-  height: 224px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #f5f7fa;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-}
-.st-map-svg {
-  width: 100%; height: 100%;
-  display: block;
-}
-.st-floating-beacon {
-  position: absolute;
-  background: #ffffff;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(17, 24, 39, 0.1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-floating-beacon:hover {
-  border-color: #0068bd;
-}
-.beacon-1 { top: 24px; left: 24px; }
-.beacon-2 { bottom: 24px; right: 24px; }
-
-.st-beacon-dot {
-  width: 8px; height: 8px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-.st-dot-navy { background-color: #08254d; }
-.st-dot-cobalt { background-color: #0068bd; }
-.st-beacon-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.st-beacon-title {
-  font-size: 12px;
-  font-weight: 500;
-  color: #111827;
-  line-height: 1.2;
-}
-.st-beacon-sub {
-  font-size: 12px;
-  color: #6b7487;
-  line-height: 1.2;
-}
-
-.st-study-card {
-  background: #f5f7fa;
-  padding: 12px 16px;
-  border-radius: 10px;
-  border: 1px solid rgba(17, 24, 39, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-@media (min-width: 640px) {
-  .st-study-card {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-.st-study-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.st-study-icon {
-  width: 36px; height: 36px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  color: #4b5565;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.st-study-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.st-study-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.st-study-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #111827;
-}
-.st-study-badge {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  color: #6b7487;
-}
-.st-study-meta {
-  font-size: 12px;
-  color: #4b5565;
-}
-.st-study-join-btn {
-  height: 36px;
-  background: #0068bd;
-  color: #ffffff;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: none;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-shrink: 0;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-study-join-btn:hover {
-  background: #0057a0;
-}
-
-/* Metrics */
-.st-metrics-section {
-  background: #ffffff;
-  padding: 32px 0;
-  border-top: 1px solid rgba(17, 24, 39, 0.08);
-  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
-}
-.st-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
-}
-@media (min-width: 768px) {
-  .st-metrics-grid { grid-template-columns: repeat(4, 1fr); }
-}
-.st-metric-item {
-  display: flex;
-  flex-direction: column;
-}
-.st-metric-num {
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: #08254d;
-  font-variant-numeric: tabular-nums;
-}
-.st-metric-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #111827;
-  margin-top: 6px;
-}
-.st-metric-sub {
-  font-size: 13px;
-  color: #4b5565;
-  margin-top: 2px;
-}
-
-/* Pillars */
-.st-pillars-section {
-  padding: 64px 0;
-  background: #f5f7fa;
-}
-.st-pillars-head {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-@media (min-width: 768px) {
-  .st-pillars-head {
-    flex-direction: row;
-    align-items: flex-end;
-  }
-}
-.st-pillar-kicker {
-  font-size: 13px;
-  font-weight: 500;
-  color: #0068bd;
-}
-.st-pillar-heading {
-  margin: 4px 0 0;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 500;
-  color: #111827;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-.st-pillar-sub {
-  margin: 0;
-  font-size: 14px;
-  line-height: 22px;
-  color: #4b5565;
-  max-width: 420px;
-}
-
-.st-pillars-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-}
-@media (min-width: 640px) {
-  .st-pillars-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (min-width: 1024px) {
-  .st-pillars-grid { grid-template-columns: repeat(4, 1fr); }
-}
-.st-pillar-card {
-  background: #ffffff;
-  padding: 24px;
-  border-radius: 12px;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: none;
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-pillar-card:hover {
-  border-color: #0068bd;
-}
-.st-pillar-icon-box {
-  width: 36px; height: 36px;
-  border-radius: 8px;
-  background: #eceff4;
-  color: #4b5565;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-.st-pillar-tag {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  color: #6b7487;
-}
-.st-pillar-title {
-  margin: 8px 0 6px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #111827;
-}
-.st-pillar-desc {
-  margin: 0;
-  font-size: 14px;
-  line-height: 22px;
-  color: #4b5565;
-}
-.st-pillar-link {
-  margin-top: 20px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(17, 24, 39, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 500;
-  color: #0068bd;
-}
-
-/* Spots */
-.st-spots-section {
-  padding: 64px 0;
-  background: #ffffff;
-  border-top: 1px solid rgba(17, 24, 39, 0.08);
-  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
-}
-.st-spots-header {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-@media (min-width: 768px) {
-  .st-spots-header {
-    flex-direction: row;
-    align-items: flex-end;
-  }
-}
-.st-feed-text {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 500;
-  color: #0068bd;
-  margin-bottom: 4px;
-}
-.st-spots-heading {
-  margin: 0;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 500;
-  color: #111827;
-  letter-spacing: -0.02em;
-}
-.st-spots-subtitle {
-  max-width: 640px;
-  margin: 8px 0 0;
-  color: #4b5565;
-  font-size: 14px;
-  line-height: 22px;
-}
-
-.st-filter-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  background: #f5f7fa;
-  padding: 4px;
-  border-radius: 10px;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-}
-.st-filter-btn {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: inherit;
-  color: #4b5565;
-  cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-filter-btn:hover {
-  background: #eceff4;
-  color: #111827;
-}
-.st-filter-active {
-  background: #08254d !important;
-  color: #ffffff !important;
-}
-
-.st-spots-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-}
-@media (min-width: 640px) {
-  .st-spots-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (min-width: 1024px) {
-  .st-spots-grid { grid-template-columns: repeat(4, 1fr); }
-}
-.st-spot-card {
-  background: #f5f7fa;
-  border-radius: 12px;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  display: flex;
-  flex-direction: column;
-}
-.st-spot-body {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.st-spot-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.st-occ-pill {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  color: #0068bd;
-}
-.st-spot-tag {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #6b7487;
-}
-.st-spot-name {
-  margin: 12px 0 2px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #111827;
-}
-.st-spot-loc {
-  margin: 0;
-  font-size: 13px;
-  color: #4b5565;
-}
-.st-spot-matrix {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: #ffffff;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(17, 24, 39, 0.06);
-}
-.st-spot-matrix b {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  color: #111827;
-  font-variant-numeric: tabular-nums;
-}
-.st-spot-matrix span {
-  font-size: 12px;
-  color: #6b7487;
-}
-.st-spot-bottom {
-  margin-top: auto;
-  padding-top: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.st-wifi-badge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #4b5565;
-}
-.st-spot-action {
-  background: transparent;
-  border: none;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0068bd;
-  cursor: pointer;
-}
-.st-spot-action:hover {
-  text-decoration: underline;
-}
-
-/* CTA */
-.st-cta-section {
-  padding: 64px 0;
-  background: #f5f7fa;
-}
-.st-cta-banner {
-  background: #08254d;
-  border-radius: 16px;
-  padding: 40px 32px;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.st-cta-content {
-  max-width: 600px;
-}
-.st-cta-kicker {
-  font-size: 13px;
-  font-weight: 500;
-  color: #93c5fd;
-}
-.st-cta-heading {
-  margin: 8px 0 0;
-  font-size: clamp(24px, 3.5vw, 32px);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-.st-cta-desc {
-  margin: 12px 0 0;
-  font-size: 15px;
-  line-height: 24px;
-  color: #cbd5e1;
-}
-.st-cta-form {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-@media (min-width: 640px) {
-  .st-cta-form { flex-direction: row; }
-}
-.st-cta-input-box {
-  position: relative;
-  flex: 1;
-}
-.st-cta-icon {
-  position: absolute;
-  left: 12px; top: 13px;
-  color: #6b7487;
-  pointer-events: none;
-}
-.st-cta-input {
-  width: 100%;
-  height: 44px;
-  padding: 0 14px 0 40px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #ffffff;
-  color: #111827;
-  font-size: 14px;
-  font-family: inherit;
-}
-.st-cta-input:focus {
-  outline: 2px solid #0068bd;
-  outline-offset: 2px;
-}
-.st-cta-submit {
-  height: 44px;
-  padding: 0 20px;
-  border-radius: 8px;
-  background: #0068bd;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 500;
-  font-family: inherit;
-  border: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.st-cta-submit:hover {
-  background: #0077d4;
-}
-.st-cta-legal {
-  margin: 12px 0 0;
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-/* Footer */
-.st-footer {
-  background: #ffffff;
-  border-top: 1px solid rgba(17, 24, 39, 0.08);
-  padding: 24px 0;
-}
-.st-footer-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  color: #4b5565;
-}
-@media (min-width: 640px) {
-  .st-footer-inner { flex-direction: row; }
-}
-.st-footer-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.st-footer-sep { color: rgba(17, 24, 39, 0.2); }
-.st-footer-links {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: #6b7487;
-}
-.st-footer-link { cursor: pointer; }
-.st-footer-link:hover { color: #111827; }
-.st-footer-right { color: #6b7487; }
-`;

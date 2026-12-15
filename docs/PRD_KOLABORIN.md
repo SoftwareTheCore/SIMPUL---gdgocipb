@@ -1,8 +1,7 @@
-# KOLABORIN: Product Requirements Document (PRD) v2
+# SIMPUL (KOLABORIN versi baru): Product Requirements Document (PRD)
 
-**Version:** 2.0 (hackathon prototype)  
-**Team:** IA (Ijazah Asli)  
-**Status of this document:** this PRD is the **single source of truth**. No other spec, schema, or mockup file will be provided. The only extra asset is the **KOLABORIN logo** (Section 9.4). Everything needed to build the prototype (data model, API, rules, UI layout, seed data, demo script) is inside this file.
+**Version:** 2.1 (rebuild dari `SoftwareTheCore/KOLABORIN---gdgocitb` untuk `gdgoc.ipb`)  
+**Status of this document:** PRD teknis utama yang disesuaikan dengan [PRD_SIMPUL.md](PRD_SIMPUL.md) (identitas, konteks lomba, dan fitur agen AI human-in-the-loop). Everything needed to build the core prototype (data model, API, rules, UI layout, seed data, demo script) is inside this file, while the AI agent & competition scope are defined in `PRD_SIMPUL.md`.
 
 ---
 
@@ -23,18 +22,18 @@
 
 ## 1. Product overview
 
-**KOLABORIN** ("Lebih Banyak Koneksi, Lebih Berkolaborasi", "More Connections, More Collaboration") is a campus web platform that connects study groups, communities, verified student organizations, events, and study locations on one live map.
+**SIMPUL** (nama kerja: **KOLABORIN versi baru**; kandidat nama lain: Sirkel, Sebaya; kandidat persona AI: **Kating**) is a campus web platform that connects study groups, communities, verified student organizations, events, and study locations on one live map (Campus Radar), enhanced with a **human-in-the-loop AI agent**.
 
-**Problem:** students struggle to find study partners, places to study, and communities; organizations struggle to promote events and find collaborators. These activities are scattered across WhatsApp, Instagram, and Google Maps.
+**Problem:** mahasiswa (terutama mahasiswa baru semester 1–2) kesulitan menemukan teman belajar, tempat belajar, dan komunitas; organisasi kesulitan mempublikasikan event dan mencari kolaborator. Informasi kegiatan kampus tersebar di banyak platform (WhatsApp, Instagram, Google Maps) dan belum ada asisten yang membantu mengambil tindakan.
 
-**Solution:** one web app where students find study groups on a live map, join communities, apply to events, and earn recognition; and where verified organizations publish events, run communities, and collaborate.
+**Solution:** satu web app responsif (mobile-first) di mana mahasiswa menemukan grup belajar di Campus Radar, bergabung ke komunitas, melamar event, dan mengumpulkan poin; organisasi terverifikasi mempublikasikan event dan mengelola komunitas; serta **agen AI** membantu mencari, merangkum, membuat draft, dan menjalankan aksi nyata hanya setelah disetujui manusia.
 
-**Competition context:** GDG on Campus ITB, STACK 2026, Case 1: Smarter Campus and Learning.
+**Competition context:** GDG on Campus IPB (`gdgoc.ipb`) — Software Development.
 
 ### 1.1 Goals
-- G1. A flawless 3-minute demo of the core journey (Section 12).
-- G2. Show the three differentiators: **live activity map**, **verification (organizations and places)**, **fair recognition (capped points, moderator-approved badges)**.
-- G3. Runs locally with seeded data, stable and fast.
+- G1. Demo end-to-end yang stabil untuk alur inti dan **agen AI dengan human-in-the-loop** (usulan aksi -> konfirmasi/edit/tolak -> eksekusi & log).
+- G2. Menampilkan pembeda utama: **agen AI & kolaborasi manusia**, **Campus Radar** (peta aktivitas & ekosistem lokal kampus), **verifikasi organisasi & tempat**, serta **fair recognition** (poin & badge).
+- G3. Berjalan lokal maupun di deployment publik dengan data demo dan akun demo yang siap diuji.
 
 ### 1.2 Non-goals
 See Section 13.
@@ -76,7 +75,8 @@ See Section 13.
 |---|---|
 | Frontend | React 18 + Vite, React Router v6, Axios, `leaflet` + `react-leaflet`. Plain CSS with CSS variables (no UI framework). |
 | Backend | Node.js 18+, Express.js, `mysql2/promise` (plain SQL), `jsonwebtoken`, `bcryptjs`, `cors`, `dotenv`. Optional: `zod`. |
-| Database | MySQL 8 (the leaderboard view uses `RANK() OVER`). |
+| Database | MySQL 8 or MariaDB 10.4+ (the leaderboard view uses `RANK() OVER`). |
+| AI | Claude API (Anthropic) with tool use, called only from the server (Gemini API as budget alternative). |
 | Map | OpenStreetMap tiles through Leaflet. No API key. |
 | Chat | **Rule-based auto-reply service in the backend** (no Socket.IO). |
 | Run mode | Local only. `server` on port 4000, `client` (Vite) on port 5173. |

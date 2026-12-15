@@ -48,6 +48,16 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   font-family: var(--font-family);
   background-color: var(--bg);
@@ -787,7 +797,17 @@ a {
 
 @media (max-width: 600px) {
   html,
-  body {
+  html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
     max-width: 100%;
     overflow-x: hidden;
   }
