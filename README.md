@@ -1,32 +1,32 @@
-# KOLABORIN
+# SIMPUL (KOLABORIN)
 
 <p align="center">
-  <img src="images/Kolaborin%20Connection%20Network%20Logo.png" alt="KOLABORIN logo" width="180">
+  <img src="images/SIMPUL_bgremover.png" alt="SIMPUL logo" width="220">
 </p>
 
-**Lebih Banyak Koneksi, Lebih Berkolaborasi.**
+**Bangun Koneksi Kampus Lewat Kolaborasi & Inovasi.**
 
-KOLABORIN adalah prototipe platform kampus untuk menghubungkan mahasiswa dengan grup belajar, organisasi, event, komunitas, dan tempat belajar melalui peta interaktif.
-
-Created for **GDG on Campus ITB - STACK 2026**, Case 1: Smarter Campus and Learning.
+SIMPUL (pengembangan dari KOLABORIN) adalah platform kampus untuk menghubungkan mahasiswa dengan grup belajar, organisasi, event, komunitas, dan tempat belajar melalui peta interaktif serta asisten AI (**Kating**) dengan kontrol manusia (*human-in-the-loop*).
 
 ## Fitur Utama
 
-- Grup belajar: buat, cari, bergabung, berdiskusi, dan tutup grup.
-- Campus Radar: tampilkan lokasi belajar aktif, fasilitas, rating bintang, dan informasi sesuai kebutuhan mahasiswa atau organisasi.
-- Organisasi: registrasi, verifikasi admin, pengelolaan profil, dan kolaborasi.
-- Event: publikasi, lamaran mahasiswa, persetujuan, dan pengecekan kapasitas.
-- Komunitas: chat anggota, broadcast, dan aturan balasan otomatis.
-- Poin dan leaderboard: penghargaan harian, badge keahlian, dan peringkat mahasiswa.
+- **Landing Page & Visual 3D Interaktif:** Pratinjau interaktif Campus Radar, Open Party, dan simulasi *human-in-the-loop* AI Kating dengan latar jaringan simpul 3D berbasis Three.js dan *smooth scroll* global.
+- **Grup Belajar (Open Party):** Buat, cari, bergabung, berdiskusi, check-in QR, dan tutup grup.
+- **Campus Radar:** Tampilkan lokasi belajar aktif, fasilitas, rating bintang, dan keramaian spot secara *real-time*.
+- **Organisasi:** Registrasi, verifikasi admin, pengelolaan profil, analitik peserta, dan kolaborasi.
+- **Event & Tiket QR:** Publikasi acara, pendaftaran mahasiswa, persetujuan, kapasitas, dan check-in QR.
+- **Chat Hub Komunitas:** Chat anggota, broadcast, dan aturan balasan otomatis.
+- **Poin & Leaderboard:** Penghargaan harian, badge keahlian, dan peringkat mahasiswa.
 
 ## Teknologi
 
 | Bagian | Teknologi |
 |---|---|
-| Frontend | React 18, Vite, React Router, Axios, Leaflet |
+| Frontend | React 18, Vite, React Router, Axios, Leaflet, Three.js, Lenis |
 | Backend | Node.js, Express |
 | Database | MySQL 8 atau MariaDB 10.4+ |
 | Autentikasi | JWT dan bcrypt |
+| AI | Claude API (Anthropic) dengan *tool use* & *human-in-the-loop* |
 
 ## Jalankan Secara Lokal
 
