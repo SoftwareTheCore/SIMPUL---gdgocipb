@@ -127,7 +127,7 @@ export default function Profile() {
           <div className="profile-identity-copy">
             <span className="profile-status"><span aria-hidden="true">●</span> {roleLabels[user.role] || user.role}</span>
             <h1>{user.name}</h1>
-            <p>{[user.major, user.faculty].filter(Boolean).join(' · ') || 'Akun Kolaborin'}</p>
+            <p>{[user.major, user.faculty].filter(Boolean).join(' · ') || 'Akun SIMPUL'}</p>
             {user.email && <span className="profile-email">{user.email}</span>}
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function Profile() {
         </div>
         {isStudent && (
           <div className="profile-metrics">
-            <article><span>Total Kolaborin XP</span><strong>⭐ {user.total_points ?? 0}</strong></article>
+            <article><span>Total SIMPUL XP</span><strong>⭐ {user.total_points ?? 0}</strong></article>
             <article><span>Peringkat kampus</span><strong>#{extra.rank > 0 ? extra.rank : '—'}</strong></article>
             <article><span>Lencana aktif</span><strong>🏅 {extra.badges.length}</strong></article>
             <article><span>Keikutsertaan study group</span><strong>{user.groups_joined_count ?? 0}</strong></article>
@@ -256,7 +256,7 @@ export default function Profile() {
         <section className="profile-panel profile-account-panel">
           <span className="eyebrow">Informasi akun</span>
           <h2>{roleLabels[user.role] || user.role}</h2>
-          <p>Profil ini menggunakan data akun yang terdaftar di Kolaborin.</p>
+          <p>Profil ini menggunakan data akun yang terdaftar di SIMPUL.</p>
         </section>
       )}
     </main>

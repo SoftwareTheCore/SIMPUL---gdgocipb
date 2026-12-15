@@ -1,5 +1,5 @@
 export const strings = {
-  appName: 'KOLABORIN',
+  appName: 'SIMPUL',
   tagline: 'Lebih Banyak Koneksi, Lebih Berkolaborasi',
   nav: {
     home: 'Home',

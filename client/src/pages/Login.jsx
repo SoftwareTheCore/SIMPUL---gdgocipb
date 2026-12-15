@@ -60,7 +60,7 @@ export default function Login() {
         <div className="lc-card">
           {/* Left Brand Panel (SignIn6 split pattern) */}
           <div className="lc-brand-panel">
-            <Link to="/" className="lc-panel-logo-wrap" aria-label="KOLABORIN">
+            <Link to="/" className="lc-panel-logo-wrap" aria-label="SIMPUL">
               <Logo height={40} variant="horizontal" />
             </Link>
 
@@ -84,12 +84,12 @@ export default function Login() {
 
           {/* Right Form Panel */}
           <div className="lc-form-panel">
-            <Link to="/" className="lc-mobile-logo" aria-label="KOLABORIN">
+            <Link to="/" className="lc-mobile-logo" aria-label="SIMPUL">
               <Logo height={40} variant="horizontal" />
             </Link>
 
             <div className="lc-form-header">
-              <h1 className="lc-card-title">Masuk ke KOLABORIN</h1>
+              <h1 className="lc-card-title">Masuk ke SIMPUL</h1>
               <p className="lc-card-desc">
                 Gunakan email kampus untuk mengakses Campus Radar, Open Party, dan event.
               </p>
@@ -178,13 +178,13 @@ export default function Login() {
               <button
                 type="button"
                 className="lc-persona-item"
-                onClick={() => applyPersona('mikail@kolaborin.test', 'Password123!')}
+                onClick={() => applyPersona('mikail@simpul.test', 'Password123!')}
               >
                 <div className="lc-persona-left">
                   <div className="lc-persona-avatar">MK</div>
                   <div className="lc-persona-info">
                     <span className="lc-persona-name">Mikail (Mahasiswa)</span>
-                    <span className="lc-persona-role">STEI · mikail@kolaborin.test</span>
+                    <span className="lc-persona-role">STEI · mikail@simpul.test</span>
                   </div>
                 </div>
                 <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
@@ -193,13 +193,13 @@ export default function Login() {
               <button
                 type="button"
                 className="lc-persona-item"
-                onClick={() => applyPersona('hima@kolaborin.test', 'Password123!')}
+                onClick={() => applyPersona('hima@simpul.test', 'Password123!')}
               >
                 <div className="lc-persona-left">
                   <div className="lc-persona-avatar">HM</div>
                   <div className="lc-persona-info">
                     <span className="lc-persona-name">HMIF ITB (Organisasi)</span>
-                    <span className="lc-persona-role">Organisasi · hima@kolaborin.test</span>
+                    <span className="lc-persona-role">Organisasi · hima@simpul.test</span>
                   </div>
                 </div>
                 <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
@@ -208,13 +208,13 @@ export default function Login() {
               <button
                 type="button"
                 className="lc-persona-item"
-                onClick={() => applyPersona('admin@kolaborin.test', 'Password123!')}
+                onClick={() => applyPersona('admin@simpul.test', 'Password123!')}
               >
                 <div className="lc-persona-left">
                   <div className="lc-persona-avatar">AD</div>
                   <div className="lc-persona-info">
-                    <span className="lc-persona-name">Admin KOLABORIN</span>
-                    <span className="lc-persona-role">Administrator · admin@kolaborin.test</span>
+                    <span className="lc-persona-name">Admin SIMPUL</span>
+                    <span className="lc-persona-role">Administrator · admin@simpul.test</span>
                   </div>
                 </div>
                 <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>

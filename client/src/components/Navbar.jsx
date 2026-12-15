@@ -56,7 +56,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
         data-collapsed={sidebarCollapsed}
       >
         <div className="app-sidebar-header">
-          <Link to="/" className="nav-brand" onClick={closeMenu} aria-label="KOLABORIN">
+          <Link to="/" className="nav-brand" onClick={closeMenu} aria-label="SIMPUL">
             {sidebarCollapsed ? (
               <Logo height={28} variant="mark" className="nav-brand-logo-mark" />
             ) : (

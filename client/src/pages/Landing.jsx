@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { BRAND } from '../config/brand';
 import Logo from '../components/Logo';
 import SimpulThreeCanvas from '../components/SimpulThreeCanvas';
+import { RuixenGradientFooter } from '../components/RuixenGradientFooter';
 import './Landing.css';
 
 const DEMO_SPOTS = [
@@ -140,10 +141,33 @@ const TESTIMONIALS = [
 ];
 
 export default function Landing() {
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [footerEmail, setFooterEmail] = useState('');
   const [activeTab, setActiveTab] = useState('radar');
   const [spotFilter, setSpotFilter] = useState('Semua');
   const [hitlState, setHitlState] = useState('pending');
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  const handleFooterJoin = (e) => {
+    e.preventDefault();
+    const q = footerEmail.trim() ? `?email=${encodeURIComponent(footerEmail.trim())}` : '';
+    navigate(`/register${q}`);
+  };
 
   const visibleSpots =
     spotFilter === 'Semua'
@@ -153,11 +177,13 @@ export default function Landing() {
   return (
     <div className="lp-page" id="beranda">
       <SimpulThreeCanvas />
-      {/* ==================== STICKY NAVBAR ==================== */}
-      <div className="lp-nav-wrap">
-        <nav className="lp-container lp-nav" aria-label="Navigasi Utama">
+      {/* ==================== FLOATING PILL HEADER (header-2) ==================== */}
+      <header
+        className={`lp-header${scrolled && !mobileMenuOpen ? ' is-scrolled' : ''}${mobileMenuOpen ? ' is-open' : ''}`}
+      >
+        <nav className="lp-nav" aria-label="Navigasi Utama">
           <Link className="lp-brand" to="/">
-            <Logo height={36} />
+            <Logo height={44} />
           </Link>
 
           <div className="lp-nav-links">
@@ -167,7 +193,7 @@ export default function Landing() {
           </div>
 
           <div className="lp-nav-actions">
-            <Link className="lp-btn lp-btn-ghost" to="/login">Masuk</Link>
+            <Link className="lp-btn lp-btn-secondary" to="/login">Masuk</Link>
             <Link className="lp-btn lp-btn-primary" to="/register">Daftar Gratis</Link>
           </div>
 
@@ -186,9 +212,11 @@ export default function Landing() {
 
         {mobileMenuOpen && (
           <div className="lp-mobile-drawer">
-            <a href="#fitur" onClick={() => setMobileMenuOpen(false)}>Fitur</a>
-            <a href="#alur" onClick={() => setMobileMenuOpen(false)}>Cara Kerja</a>
-            <a href="#testimoni" onClick={() => setMobileMenuOpen(false)}>Testimoni</a>
+            <div className="lp-mobile-drawer-links">
+              <a href="#fitur" onClick={() => setMobileMenuOpen(false)}>Fitur</a>
+              <a href="#alur" onClick={() => setMobileMenuOpen(false)}>Cara Kerja</a>
+              <a href="#testimoni" onClick={() => setMobileMenuOpen(false)}>Testimoni</a>
+            </div>
             <div className="lp-mobile-drawer-actions">
               <Link
                 className="lp-btn lp-btn-secondary"
@@ -202,12 +230,12 @@ export default function Landing() {
                 to="/register"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Daftar
+                Daftar Gratis
               </Link>
             </div>
           </div>
         )}
-      </div>
+      </header>
 
       <main>
         {/* ==================== HERO + INTERACTIVE DEMO ==================== */}
@@ -515,53 +543,72 @@ export default function Landing() {
         </section>
       </main>
 
-      {/* ==================== FOOTER ==================== */}
-      <footer className="lp-footer">
-        <div className="lp-container">
+      {/* ==================== RUIXEN GRADIENT FOOTER ==================== */}
+      <RuixenGradientFooter className="lp-footer" gradientHeight="38vh">
+        <div className="lp-footer-inner">
           <div className="lp-footer-grid">
             <div>
               <Link className="lp-brand" to="/">
-                <Logo height={40} />
+                <Logo height={66} />
               </Link>
-              <p className="lp-footer-desc">{BRAND.description}</p>
+
+              <form className="lp-footer-join" onSubmit={handleFooterJoin}>
+                <input
+                  type="email"
+                  aria-label="Email kampus"
+                  placeholder="nama@kampus.ac.id"
+                  className="lp-footer-input"
+                  value={footerEmail}
+                  onChange={(e) => setFooterEmail(e.target.value)}
+                />
+                <button type="submit" className="lp-btn lp-btn-primary">
+                  Gabung
+                </button>
+              </form>
             </div>
 
-            <div className="lp-footer-col">
-              <h3>Navigasi</h3>
-              <ul>
-                <li><a href="#beranda">Beranda</a></li>
-                <li><a href="#fitur">Fitur</a></li>
-                <li><a href="#alur">Cara Kerja</a></li>
-                <li><a href="#testimoni">Testimoni</a></li>
-              </ul>
-            </div>
+            <div className="lp-footer-links-group">
+              <div className="lp-footer-col">
+                <h3>Navigasi</h3>
+                <ul>
+                  <li><a href="#beranda">Beranda</a></li>
+                  <li><a href="#fitur">Fitur</a></li>
+                  <li><a href="#alur">Cara Kerja</a></li>
+                  <li><a href="#testimoni">Testimoni</a></li>
+                </ul>
+              </div>
 
-            <div className="lp-footer-col">
-              <h3>Fitur Utama</h3>
-              <ul>
-                <li><Link to="/login">Campus Radar</Link></li>
-                <li><Link to="/login">Open Party</Link></li>
-                <li><Link to="/login">Asisten {BRAND.aiPersona}</Link></li>
-                <li><Link to="/login">Event Kampus</Link></li>
-              </ul>
-            </div>
+              <div className="lp-footer-col">
+                <h3>Fitur Utama</h3>
+                <ul>
+                  <li><Link to="/login">Campus Radar</Link></li>
+                  <li><Link to="/login">Open Party</Link></li>
+                  <li><Link to="/login">Asisten {BRAND.aiPersona}</Link></li>
+                  <li><Link to="/login">Event Kampus</Link></li>
+                </ul>
+              </div>
 
-            <div className="lp-footer-col">
-              <h3>Akun</h3>
-              <ul>
-                <li><Link to="/login">Masuk</Link></li>
-                <li><Link to="/register">Daftar Mahasiswa</Link></li>
-                <li><Link to="/register">Daftar Organisasi</Link></li>
-              </ul>
+              <div className="lp-footer-col">
+                <h3>Akun</h3>
+                <ul>
+                  <li><Link to="/login">Masuk</Link></li>
+                  <li><Link to="/register">Daftar Mahasiswa</Link></li>
+                  <li><Link to="/register">Daftar Organisasi</Link></li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div className="lp-footer-bottom">
-            <span>{BRAND.name} — Platform Kolaborasi Mahasiswa</span>
-            <span className="lp-mono">Plus Jakarta Sans • Human-in-the-Loop AI</span>
-          </div>
+          {/* <div className="lp-footer-bottom">
+            <span>© 2026 {BRAND.name}</span>
+            <span className="lp-mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span className="lp-live-dot" aria-hidden="true" />
+              Semua sistem normal
+            </span>
+            <span className="lp-mono">Human-in-the-Loop AI</span>
+          </div> */}
         </div>
-      </footer>
+      </RuixenGradientFooter>
     </div>
   );
 }

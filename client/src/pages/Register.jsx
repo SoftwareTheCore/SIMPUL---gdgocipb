@@ -202,7 +202,7 @@ export default function Register() {
         <div className="rc-card">
           {/* Left Brand Panel (SignIn6 split pattern) */}
           <div className="rc-brand-panel">
-            <Link to="/" className="rc-panel-logo-wrap" aria-label="KOLABORIN">
+            <Link to="/" className="rc-panel-logo-wrap" aria-label="SIMPUL">
               <Logo height={40} variant="horizontal" />
             </Link>
 
@@ -224,7 +224,7 @@ export default function Register() {
 
           {/* Right Form Panel */}
           <div className="rc-form-panel">
-            <Link to="/" className="rc-mobile-logo" aria-label="KOLABORIN">
+            <Link to="/" className="rc-mobile-logo" aria-label="SIMPUL">
               <Logo height={40} variant="horizontal" />
             </Link>
 
@@ -458,7 +458,7 @@ export default function Register() {
                     </>
                   ) : (
                     <>
-                      <span>Buat Akun KOLABORIN</span>
+                      <span>Buat Akun SIMPUL</span>
                       <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                     </>
                   )}

@@ -57,7 +57,7 @@ export default function OrganizationProfile() {
   return (
     <div className="organization-profile-page">
       <header className="organization-profile-header">
-        <Link to="/" className="organization-profile-brand" aria-label="Kembali ke beranda KOLABORIN">
+        <Link to="/" className="organization-profile-brand" aria-label="Kembali ke beranda SIMPUL">
           <Logo height={40} variant="horizontal" />
         </Link>
         <nav aria-label="Navigasi akun">
@@ -75,7 +75,7 @@ export default function OrganizationProfile() {
             </span>
             <h1>Fokus membangun komunitas. Operasional jadi lebih tertata.</h1>
             <p>
-              KOLABORIN membantu organisasi kampus mengelola kegiatan, komunikasi anggota,
+              SIMPUL membantu organisasi kampus mengelola kegiatan, komunikasi anggota,
               ruang, dan kolaborasi dari satu workspace.
             </p>
             <div className="organization-profile-actions">
@@ -162,7 +162,7 @@ export default function OrganizationProfile() {
       </main>
 
       <footer className="organization-profile-footer">
-        <Link to="/" className="organization-profile-brand" aria-label="Kembali ke beranda KOLABORIN">
+        <Link to="/" className="organization-profile-brand" aria-label="Kembali ke beranda SIMPUL">
           <Logo height={36} variant="horizontal" />
         </Link>
         <span>Platform kolaborasi kampus</span>

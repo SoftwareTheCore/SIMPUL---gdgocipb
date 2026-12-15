@@ -21,7 +21,10 @@ export function AuthProvider({ children }) {
       });
     } catch (err) {
       console.error('Failed to load user profile:', err);
-      logout();
+      const status = err?.response?.status;
+      if (status === 401 || status === 403 || status === 404) {
+        logout();
+      }
     } finally {
       setLoading(false);
     }
@@ -38,8 +41,9 @@ export function AuthProvider({ children }) {
 
   const login = (newToken, newUser) => {
     localStorage.setItem('kolaborin_token', newToken);
-    setToken(newToken);
     setUser(newUser);
+    setLoading(false);
+    setToken(newToken);
   };
 
   const logout = () => {

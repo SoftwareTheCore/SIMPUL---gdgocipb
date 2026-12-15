@@ -270,7 +270,7 @@ export default function CommunityRoom() {
             })}
 
             {messages.length === 0 && !loading && <p className="community-messages-empty">Belum ada percakapan. Mulai diskusi di bawah.</p>}
-            {isTyping && <div className="community-typing">Kolaborin Bot sedang menyiapkan balasan…</div>}
+            {isTyping && <div className="community-typing">SIMPUL Bot sedang menyiapkan balasan…</div>}
             <div ref={messagesEndRef} />
           </div>
 

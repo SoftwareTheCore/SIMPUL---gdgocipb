@@ -106,7 +106,7 @@ async function seedLiveSpotDemo(pool) {
 
   const [students] = await pool.query(
     'SELECT id FROM users WHERE email = ? LIMIT 1',
-    ['farrel@kolaborin.test']
+    ['farrel@simpul.test']
   );
   if (students.length === 0) {
     throw new Error('Demo student Farrel was not found.');

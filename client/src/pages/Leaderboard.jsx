@@ -128,7 +128,7 @@ export default function Leaderboard() {
 
             <aside className="leaderboard-guide">
               <span className="leaderboard-guide-icon" aria-hidden="true">✦</span>
-              <span className="eyebrow">Kolaborin XP</span>
+              <span className="eyebrow">SIMPUL XP</span>
               <h2>Kontribusi konsisten, dampak nyata.</h2>
               <p>XP mencerminkan aktivitas yang tercatat di platform, termasuk bergabung dalam study group dan berbagi jawaban yang membantu.</p>
               <Link to="/profile">Lihat progres &amp; lencana →</Link>

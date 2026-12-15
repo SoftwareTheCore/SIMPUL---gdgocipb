@@ -48,17 +48,17 @@ async function seed() {
 
   // 2. Users
   const users = [
-    { id: 1, email: 'admin@kolaborin.test', name: 'Admin KOLABORIN', role: 'admin', faculty: 'STEI', major: 'Informatics', points: 0 },
-    { id: 2, email: 'mikail@kolaborin.test', name: 'Mikail', role: 'student', faculty: 'STEI', major: 'Informatics', points: 120 },
-    { id: 3, email: 'farrel@kolaborin.test', name: 'Farrel', role: 'student', faculty: 'STEI', major: 'Information System', points: 75 },
-    { id: 4, email: 'raffi@kolaborin.test', name: 'Raffi', role: 'student', faculty: 'FTI', major: 'Industrial Engineering', points: 50 },
-    { id: 5, email: 'hima@kolaborin.test', name: 'Hima Admin (HMIF)', role: 'organization', faculty: 'STEI', major: 'Informatics', points: 0 },
-    { id: 6, email: 'robotics@kolaborin.test', name: 'Robotics Lead', role: 'organization', faculty: 'FTMD', major: 'Mechanical Engineering', points: 0 },
-    { id: 7, email: 'rani@kolaborin.test', name: 'Rani', role: 'student', faculty: 'STEI', major: 'Informatics', points: 310 },
-    { id: 8, email: 'dimas@kolaborin.test', name: 'Dimas', role: 'student', faculty: 'STEI', major: 'Electrical Engineering', points: 260 },
-    { id: 9, email: 'fajar@kolaborin.test', name: 'Fajar', role: 'student', faculty: 'FMIPA', major: 'Mathematics', points: 210 },
-    { id: 10, email: 'sinta@kolaborin.test', name: 'Sinta', role: 'student', faculty: 'SBM', major: 'Management', points: 150 },
-    { id: 11, email: 'bagas@kolaborin.test', name: 'Bagas', role: 'student', faculty: 'FTSL', major: 'Civil Engineering', points: 90 }
+    { id: 1, email: 'admin@simpul.test', name: 'Admin SIMPUL', role: 'admin', faculty: 'STEI', major: 'Informatics', points: 0 },
+    { id: 2, email: 'mikail@simpul.test', name: 'Mikail', role: 'student', faculty: 'STEI', major: 'Informatics', points: 120 },
+    { id: 3, email: 'farrel@simpul.test', name: 'Farrel', role: 'student', faculty: 'STEI', major: 'Information System', points: 75 },
+    { id: 4, email: 'raffi@simpul.test', name: 'Raffi', role: 'student', faculty: 'FTI', major: 'Industrial Engineering', points: 50 },
+    { id: 5, email: 'hima@simpul.test', name: 'Hima Admin (HMIF)', role: 'organization', faculty: 'STEI', major: 'Informatics', points: 0 },
+    { id: 6, email: 'robotics@simpul.test', name: 'Robotics Lead', role: 'organization', faculty: 'FTMD', major: 'Mechanical Engineering', points: 0 },
+    { id: 7, email: 'rani@simpul.test', name: 'Rani', role: 'student', faculty: 'STEI', major: 'Informatics', points: 310 },
+    { id: 8, email: 'dimas@simpul.test', name: 'Dimas', role: 'student', faculty: 'STEI', major: 'Electrical Engineering', points: 260 },
+    { id: 9, email: 'fajar@simpul.test', name: 'Fajar', role: 'student', faculty: 'FMIPA', major: 'Mathematics', points: 210 },
+    { id: 10, email: 'sinta@simpul.test', name: 'Sinta', role: 'student', faculty: 'SBM', major: 'Management', points: 150 },
+    { id: 11, email: 'bagas@simpul.test', name: 'Bagas', role: 'student', faculty: 'FTSL', major: 'Civil Engineering', points: 90 }
   ];
 
   for (const u of users) {

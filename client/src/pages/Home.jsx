@@ -28,7 +28,7 @@ function exportOrganizationReport(analytics) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'kolaborin-organization-report.csv';
+  link.download = 'simpul-organization-report.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -370,7 +370,7 @@ export default function Home() {
       <main className="container admin-home-page">
         <section className="admin-home-hero">
           <div>
-            <span className="eyebrow">Ringkasan platform KOLABORIN</span>
+            <span className="eyebrow">Ringkasan platform SIMPUL</span>
             <h1>Moderasi &amp; Ikhtisar Platform</h1>
             <p>Pantau aktivitas kampus dan tindak lanjuti antrean moderasi yang menunggu.</p>
           </div>

@@ -3,9 +3,9 @@ const mysql = require('mysql2/promise');
 const { locations, demoRatings } = require('./campusRadarData');
 
 const demoUserEmails = [
-  'mikail@kolaborin.test',
-  'farrel@kolaborin.test',
-  'rani@kolaborin.test'
+  'mikail@simpul.test',
+  'farrel@simpul.test',
+  'rani@simpul.test'
 ];
 
 async function seedCampusRadar() {
