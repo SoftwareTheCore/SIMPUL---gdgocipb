@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import api from '../api';
 import PlaceMap from '../components/PlaceMap';
 import { PageSkeleton } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
 
 export default function EventDetail() {
   const { id } = useParams();
@@ -184,6 +185,14 @@ export default function EventDetail() {
           </div>
         )}
       </div>
+
+      <AiFeaturePanel
+        title="Ringkasan event"
+        hint="Tiga poin penting dari deskripsi event ini."
+        buttonLabel="Ringkas"
+        endpoint="/ai/summary"
+        payload={{ type: 'event', id }}
+      />
 
       {/* Student Apply Section */}
       {!isOwner && (

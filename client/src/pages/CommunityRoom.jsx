@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import api from '../api';
 import { CardSkeletonList, PageSkeleton } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
+import { BRAND } from '../config/brand';
 
 export default function CommunityRoom() {
   const { id } = useParams();
@@ -123,6 +125,7 @@ export default function CommunityRoom() {
         showToast(`+${res.data.points.awarded} XP`);
         refreshProfile();
       }
+      if (res.data.aiError) showToast(res.data.aiError);
 
       setIsBroadcast(false);
       if (res.data.reply) {
@@ -218,8 +221,8 @@ export default function CommunityRoom() {
             </nav>
           )}
           <div className="community-sidebar-note">
-            <strong>Prototype chat</strong>
-            <p>Balasan otomatis menggunakan aturan sederhana, bukan sinkronisasi realtime.</p>
+            <strong>Asisten {BRAND.aiPersona}</strong>
+            <p>Balasan disusun oleh AI lewat n8n. Jika AI gangguan, pesanmu tetap tersimpan dan error ditampilkan.</p>
           </div>
         </aside>
 
@@ -270,7 +273,7 @@ export default function CommunityRoom() {
             })}
 
             {messages.length === 0 && !loading && <p className="community-messages-empty">Belum ada percakapan. Mulai diskusi di bawah.</p>}
-            {isTyping && <div className="community-typing">SIMPUL Bot sedang menyiapkan balasan…</div>}
+            {isTyping && <div className="community-typing">{BRAND.aiPersona} sedang menyiapkan balasan…</div>}
             <div ref={messagesEndRef} />
           </div>
 
@@ -316,6 +319,25 @@ export default function CommunityRoom() {
               <span><strong>{communityDirectoryItem?.category || 'Umum'}</strong> Kategori</span>
             </div>
           </section>
+
+          <AiFeaturePanel
+            title="Ringkasan komunitas"
+            hint="Poin penting dari deskripsi dan pengumuman terbaru."
+            buttonLabel="Ringkas"
+            endpoint="/ai/summary"
+            payload={{ type: 'community', id }}
+          />
+
+          {myRole === 'admin' && user?.role === 'organization' && (
+            <AiFeaturePanel
+              title="Draft pengumuman"
+              hint="Tulis topik di kolom chat, minta draft, lalu periksa sebelum dikirim."
+              buttonLabel="Buat draft"
+              endpoint="/ai/draft"
+              payload={{ kind: 'announcement', community_id: id, topic: inputText }}
+              onApply={(text) => { setInputText(text.slice(0, 500)); setIsBroadcast(true); }}
+            />
+          )}
 
           <section className="community-info-card">
             <div className="community-info-heading">

@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { CardSkeletonList, PageSkeleton } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
 
 const OrganizationAnalyticsChart = lazy(() => import('../components/OrganizationAnalyticsChart'));
 
@@ -324,6 +325,21 @@ export default function OrgManage() {
                 onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
               />
             </div>
+
+            <AiFeaturePanel
+              title="Draft deskripsi event"
+              hint="Isi nama event dulu. Draft tetap bisa kamu edit sebelum dipublikasikan."
+              buttonLabel="Buat draft"
+              endpoint="/ai/draft"
+              payload={{
+                kind: 'event_description',
+                organization_id: id,
+                title: eventForm.title,
+                place: locations.find((loc) => String(loc.id) === String(eventForm.location_id))?.name || '',
+                start_at: eventForm.start_at,
+              }}
+              onApply={(text) => setEventForm((prev) => ({ ...prev, description: text }))}
+            />
 
             <button type="submit" disabled={eventSubmitting} className="btn-primary">
               {eventSubmitting ? 'Mempublikasikan...' : 'Publikasikan event'}

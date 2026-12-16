@@ -365,6 +365,30 @@ a {
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
+.toast-pill.is-error { background: var(--danger); }
+
+/* AI feature panels */
+.ai-panel {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #e7e2dc;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+}
+.ai-panel-head { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.ai-panel-head h3 { margin: 0.15rem 0 0; font-size: 1rem; }
+.ai-panel-head p { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.ai-panel-result {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--primary);
+  background: #fff;
+  border-radius: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.ai-panel-result p { margin: 0 0 0.75rem; }
 
 /* Leaderboard Page */
 .my-rank-banner {
