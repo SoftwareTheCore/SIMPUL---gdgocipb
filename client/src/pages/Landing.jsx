@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BRAND } from '../config/brand';
 import Logo from '../components/Logo';
 import TestimonialMarquee from '../components/TestimonialMarquee';
+import api from '../api';
 import { RuixenGradientFooter } from '../components/RuixenGradientFooter';
 import './Landing.css';
 
@@ -152,6 +153,13 @@ export default function Landing() {
   const [spotFilter, setSpotFilter] = useState('Semua');
   const [hitlState, setHitlState] = useState('pending');
   const [ThreeBackground, setThreeBackground] = useState(null);
+  const [featuredEvents, setFeaturedEvents] = useState([]);
+
+  useEffect(() => {
+    api.get('/events/featured')
+      .then((res) => setFeaturedEvents(res.data))
+      .catch(() => setFeaturedEvents([]));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -451,6 +459,61 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        {/* ==================== EVENT BARU & HOT EVENT ==================== */}
+        {featuredEvents.length > 0 && (
+          <section className="lp-section lp-hot-events-section" id="event-kampus">
+            <div className="lp-container">
+              <div className="lp-section-head">
+                <span className="lp-eyebrow">Agenda Kampus</span>
+                <h2 className="lp-section-title">Temukan event yang layak masuk kalender</h2>
+                <p className="lp-section-sub">
+                  Lihat apa yang sedang menarik minat mahasiswa, cek detail acaranya, dan temukan recruitment organisasi yang sedang dibuka.
+                </p>
+              </div>
+              <div className="lp-bento-grid lp-hot-events-grid">
+                {featuredEvents.slice(0, 6).map((event) => (
+                  <Link
+                    className="lp-bento-card lp-hot-event-card"
+                    key={event.id}
+                    to={`/events/${event.id}`}
+                    aria-label={`Lihat detail ${event.title}`}
+                  >
+                    <div className="lp-hot-event-badges">
+                      <span className={`lp-hot-event-badge${event.hot_score >= 12 ? ' is-hot' : ''}`}>
+                        <span className="material-symbols-outlined" aria-hidden="true">
+                          {event.hot_score >= 12 ? 'trending_up' : 'event'}
+                        </span>
+                        {event.hot_score >= 12 ? 'Hot Event' : event.is_promoted ? 'Promosi Berbayar' : 'Event Baru'}
+                      </span>
+                      {event.is_recruitment && <span className="lp-hot-event-badge is-recruitment">Recruitment</span>}
+                    </div>
+                    <div className="lp-icon-box" aria-hidden="true">
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        {event.is_recruitment ? 'group_add' : 'confirmation_number'}
+                      </span>
+                    </div>
+                    <h3 className="lp-bento-title">{event.title}</h3>
+                    <p className="lp-bento-desc">
+                      {event.org_name} · {event.location_name || 'Lokasi mengikut'}
+                    </p>
+                    <p className="lp-bento-desc lp-hot-event-date">
+                      {new Date(event.start_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </p>
+                    <div className="lp-hot-event-signals" aria-label="Minat mahasiswa">
+                      <span><span className="material-symbols-outlined" aria-hidden="true">visibility</span>{event.view_count} dilihat</span>
+                      <span><span className="material-symbols-outlined" aria-hidden="true">group_add</span>{event.application_count} pendaftar</span>
+                    </div>
+                    <span className="lp-hot-event-cta">
+                      {event.is_recruitment ? 'Lihat peluang' : 'Lihat detail'}
+                      <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ==================== BENTO GRID FITUR ==================== */}
         <section className="lp-section" id="fitur">

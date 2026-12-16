@@ -106,13 +106,23 @@ router.get('/', authMiddleware, async (req, res, next) => {
 
     // 4. Upcoming events (next 3)
     const [events] = await pool.query(
-      `SELECT e.id, e.title, e.start_at, o.name AS org_name,
-              ea.status AS myStatus
+      `SELECT e.id, e.title, e.start_at, e.is_recruitment, e.view_count,
+              o.name AS org_name, ea.status AS myStatus,
+              pp.status AS promotion_status, pp.payment_status,
+              COUNT(DISTINCT all_ea.id) AS application_count,
+              (e.view_count + COUNT(DISTINCT all_ea.id) * 3) AS hot_score
        FROM events e
        JOIN organizations o ON o.id = e.organization_id
        LEFT JOIN event_applications ea ON ea.event_id = e.id AND ea.user_id = ?
+       LEFT JOIN event_applications all_ea ON all_ea.event_id = e.id
+       LEFT JOIN paid_promotions pp ON pp.event_id = e.id
        WHERE e.status = 'published' AND e.start_at >= NOW()
-       ORDER BY e.start_at ASC
+       GROUP BY e.id, e.title, e.start_at, e.is_recruitment, e.view_count,
+                o.name, ea.status, pp.status, pp.payment_status
+       ORDER BY
+         CASE WHEN pp.status = 'approved' AND pp.payment_status = 'paid' THEN 0 ELSE 1 END,
+         hot_score DESC,
+         e.start_at ASC
        LIMIT 3`,
       [userId]
     );
@@ -184,7 +194,12 @@ router.get('/', authMiddleware, async (req, res, next) => {
         title: e.title,
         org_name: e.org_name,
         start_at: e.start_at,
-        myStatus: e.myStatus || null
+        myStatus: e.myStatus || null,
+        is_recruitment: Boolean(e.is_recruitment),
+        view_count: Number(e.view_count),
+        application_count: Number(e.application_count),
+        hot_score: Number(e.hot_score),
+        is_promoted: e.promotion_status === 'approved' && e.payment_status === 'paid'
       })),
       myCommunities,
       top3,

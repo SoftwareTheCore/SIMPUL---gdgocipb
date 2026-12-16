@@ -665,8 +665,13 @@ export default function Home() {
               {homeData?.upcomingEvents?.map((evt) => (
                 <div key={evt.id} className="dash-list-item">
                   <div>
+                    <span style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.2rem' }}>
+                      {evt.is_promoted && <span className="tag-subject">Promosi berbayar</span>}
+                      {evt.is_recruitment && <span className="tag-subject">Recruitment</span>}
+                      {evt.hot_score >= 12 && <span className="tag-subject">Hot Event</span>}
+                    </span>
                     <strong>{evt.title}</strong>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Oleh {evt.org_name}</p>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Oleh {evt.org_name} · {evt.application_count || 0} pendaftar</p>
                     <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 500 }}>
                       {new Date(evt.start_at).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </span>

@@ -30,6 +30,8 @@ const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Collab = lazy(() => import('./pages/Collab'));
 const Admin = lazy(() => import('./pages/Admin'));
 const OrgLiveSpot = lazy(() => import('./pages/OrgLiveSpot'));
+const AIChat = lazy(() => import('./pages/AIChat'));
+const DirectChat = lazy(() => import('./pages/DirectChat'));
 
 function LandingOrHome() {
   const { user, loading } = useAuth();
@@ -116,7 +118,7 @@ function AppContent() {
   return (
     <div className={`app-layout${hasSidebar ? ' has-sidebar' : ''}${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <SmoothScrollManager />
-      {!isOrganizationProfile && !isPublicLanding && (
+      {user && !isOrganizationProfile && !isPublicLanding && (
         <Navbar
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
@@ -145,6 +147,30 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <PublicProfile />
+              </ProtectedRoute>
+            }
+          />
+            <Route
+              path="/kating"
+              element={
+                <ProtectedRoute allowedRoles={['student', 'organization']}>
+                  <AIChat />
+                </ProtectedRoute>
+              }
+            />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute allowedRoles={['student', 'organization']}>
+                <DirectChat />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages/:userId"
+            element={
+              <ProtectedRoute allowedRoles={['student', 'organization']}>
+                <DirectChat />
               </ProtectedRoute>
             }
           />
@@ -194,11 +220,7 @@ function AppContent() {
           />
           <Route
             path="/events/:id"
-            element={
-              <ProtectedRoute allowedRoles={['student', 'organization']}>
-                <EventDetail />
-              </ProtectedRoute>
-            }
+            element={<EventDetail />}
           />
           <Route
             path="/orgs/new"

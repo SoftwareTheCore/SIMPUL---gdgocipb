@@ -40,10 +40,15 @@ export default function MapPage() {
   const loadMapData = async () => {
     try {
       const { data } = await api.get('/locations/live');
-      setPlaces(data);
+      const ipbDramagaPlaces = data.filter((place) => {
+        const lat = Number(place.latitude);
+        const lng = Number(place.longitude);
+        return lat >= -6.5665 && lat <= -6.5505 && lng >= 106.7185 && lng <= 106.7385;
+      });
+      setPlaces(ipbDramagaPlaces);
       const placeQuery = searchParams.get('place');
       setSelectedPlaceId((current) => (
-        current ?? (placeQuery ? Number(placeQuery) : data[0]?.id ?? null)
+        current ?? (placeQuery ? Number(placeQuery) : ipbDramagaPlaces[0]?.id ?? null)
       ));
     } catch (err) {
       console.error('Failed to load Campus Radar:', err);
@@ -214,7 +219,7 @@ export default function MapPage() {
       <section className="map-discovery-header">
         <div className="map-discovery-topline">
           <div>
-            <span className="eyebrow">ITB Ganesha · Radar kampus</span>
+            <span className="eyebrow">IPB Dramaga · Radar kampus</span>
             <h1>Temukan spot belajar di sekitar</h1>
           </div>
           <span className="map-live-count"><span aria-hidden="true">●</span> {places.length} lokasi terpantau</span>

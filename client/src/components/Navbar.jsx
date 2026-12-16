@@ -3,6 +3,7 @@ import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { strings } from '../strings';
 import Logo from './Logo';
+import KatingMark from './KatingMark';
 
 export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () => {} }) {
   const { user, extra, logout } = useAuth();
@@ -30,6 +31,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
   };
 
   const primaryOrg = extra?.ownedOrgs?.[0];
+  const katingIcon = <KatingMark size={20} className="sidebar-link-icon" />;
   const isPublicPage = ['/login', '/register'].includes(location.pathname);
   if (isPublicPage || (!user && location.pathname === '/')) return null;
 
@@ -43,7 +45,9 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
       onClick={closeMenu}
       title={sidebarCollapsed ? label : undefined}
     >
-      <span className="material-symbols-outlined sidebar-link-icon" aria-hidden="true">{icon}</span>
+      {typeof icon === 'string' ? (
+        <span className="material-symbols-outlined sidebar-link-icon" aria-hidden="true">{icon}</span>
+      ) : icon}
       <span className="sidebar-link-label">{label}</span>
     </NavLink>
   );
@@ -97,6 +101,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
               <section className="sidebar-section" role="group" aria-label="Workspace">
                 <div className="sidebar-section-heading" aria-hidden="true">Workspace</div>
                 {navLink('/', strings.nav.home, 'home', true)}
+                {navLink('/kating', 'Asisten Kating', katingIcon)}
                 {navLink('/map', strings.nav.map, 'radar')}
                 {navLink('/party', strings.nav.party, 'group_add')}
                 {navLink('/communities', strings.nav.communities, 'forum')}
@@ -109,6 +114,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
                 <section className="sidebar-section" role="group" aria-label="Workspace">
                   <div className="sidebar-section-heading" aria-hidden="true">Workspace</div>
                   {navLink('/', strings.nav.home, 'home', true)}
+                  {navLink('/kating', 'Asisten Kating', katingIcon)}
                 </section>
                 <section className="sidebar-section" role="group" aria-label="Organisasi">
                   <div className="sidebar-section-heading" aria-hidden="true">Organisasi</div>

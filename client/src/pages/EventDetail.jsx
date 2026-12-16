@@ -40,7 +40,7 @@ export default function EventDetail() {
     setEventLoading(true);
     setLoadError('');
     try {
-      const res = await api.get(`/events/${id}`);
+      const res = await api.get(user ? `/events/${id}` : `/events/public/${id}`);
       setData(res.data);
       if (res.data.isOwner) {
         const appRes = await api.get(`/events/${id}/applications`);
@@ -116,8 +116,24 @@ export default function EventDetail() {
     return <PageSkeleton />;
   }
 
+  const publicLandingBackLink = !user && (
+    <Link
+      to="/"
+      className="btn-secondary"
+      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '1rem', textDecoration: 'none' }}
+    >
+      <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      Kembali ke beranda
+    </Link>
+  );
+
   if (!data) {
-    return <main className="container"><div className="alert-error">{loadError || 'Event tidak ditemukan.'}</div></main>;
+    return (
+      <main className="container">
+        {publicLandingBackLink}
+        <div className="alert-error">{loadError || 'Event tidak ditemukan.'}</div>
+      </main>
+    );
   }
 
   const { event, myApplication, acceptedCount, isOwner } = data;
@@ -125,6 +141,7 @@ export default function EventDetail() {
   return (
     <div className="container" style={{ padding: '2rem 1rem', maxWidth: '900px', margin: '0 auto' }}>
       {toast && <div className="toast-pill">{toast}</div>}
+      {publicLandingBackLink}
 
       <div className="group-detail-header">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
@@ -186,17 +203,31 @@ export default function EventDetail() {
         )}
       </div>
 
-      <AiFeaturePanel
-        title="Ringkasan event"
-        hint="Tiga poin penting dari deskripsi event ini."
-        buttonLabel="Ringkas"
-        endpoint="/ai/summary"
-        payload={{ type: 'event', id }}
-      />
+      {user && (
+        <AiFeaturePanel
+          title="Ringkasan event"
+          hint="Tiga poin penting dari deskripsi event ini."
+          buttonLabel="Ringkas"
+          endpoint="/ai/summary"
+          payload={{ type: 'event', id }}
+        />
+      )}
 
       {/* Student Apply Section */}
       {!isOwner && (
         <div className="dash-card" style={{ marginTop: '1.5rem' }}>
+          {!user ? (
+            <>
+              <h3>Tertarik ikut event ini?</h3>
+              <p style={{ margin: '0.5rem 0 1rem', color: 'var(--muted)' }}>
+                Masuk ke SIMPUL untuk mengajukan pendaftaran dan menyimpan status eventmu.
+              </p>
+              <Link to="/login" state={{ from: { pathname: `/events/${id}` } }} className="btn-primary">
+                Masuk untuk mendaftar
+              </Link>
+            </>
+          ) : (
+            <>
           <h3>Apply to Attend Event</h3>
           {myApplication ? (
             <div style={{ marginTop: '0.75rem', padding: '1rem', background: 'var(--bg)', borderRadius: 'var(--radius-btn)' }}>
@@ -311,6 +342,8 @@ export default function EventDetail() {
                 {submitting ? 'Submitting...' : 'Apply for Event'}
               </button>
             </form>
+          )}
+            </>
           )}
         </div>
       )}
