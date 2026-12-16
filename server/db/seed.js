@@ -1,7 +1,6 @@
 require('dotenv').config();
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const seedLiveSpotDemo = require('./seedLiveSpotDemo');
 const { locations, demoRatings } = require('./campusRadarData');
 
@@ -35,8 +34,8 @@ async function seed() {
   }
   await pool.query('SET FOREIGN_KEY_CHECKS = 1');
 
-  const demoPasswordHash = await bcrypt.hash('Password123!', 10);
-  const unsharedAdminPasswordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+  // Common password
+  const passwordHash = await bcrypt.hash('Password123!', 10);
 
   // 1. Point rules
   await pool.query(`
@@ -66,16 +65,7 @@ async function seed() {
     await pool.query(
       `INSERT INTO users (id, email, password_hash, name, role, faculty, major, total_points)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        u.id,
-        u.email,
-        u.role === 'admin' ? unsharedAdminPasswordHash : demoPasswordHash,
-        u.name,
-        u.role,
-        u.faculty,
-        u.major,
-        u.points
-      ]
+      [u.id, u.email, passwordHash, u.name, u.role, u.faculty, u.major, u.points]
     );
   }
 
