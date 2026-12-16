@@ -223,21 +223,6 @@ export default function Login() {
                 </div>
                 <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
               </button>
-
-              <button
-                type="button"
-                className="lc-persona-item"
-                onClick={() => applyPersona('admin@simpul.test', 'Password123!')}
-              >
-                <div className="lc-persona-left">
-                  <div className="lc-persona-avatar">AD</div>
-                  <div className="lc-persona-info">
-                    <span className="lc-persona-name">Admin SIMPUL</span>
-                    <span className="lc-persona-role">Administrator · admin@simpul.test</span>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
-              </button>
             </div>
 
             <p className="lc-footer-prompt">

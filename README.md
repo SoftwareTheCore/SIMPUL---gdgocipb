@@ -132,11 +132,10 @@ Frontend: `http://localhost:5173`.
 
 ## Akun demo
 
-Jalankan `npm run seed` dari folder `server/` dulu (lihat [Mulai cepat](#mulai-cepat-lokal)). Password semua akun demo: `Password123!`.
+Jalankan `npm run seed` dari folder `server/` dulu (lihat [Mulai cepat](#mulai-cepat-lokal)). Password akun demo mahasiswa dan organisasi: `Password123!`. Akun admin tidak memiliki kredensial demo bersama; buat atau provision akun admin secara terpisah dengan password unik.
 
 | Email | Peran | Catatan |
 |---|---|---|
-| `admin@simpul.test` | Admin platform | Moderasi & panel admin |
 | `mikail@simpul.test` | Mahasiswa | Akun demo utama — STEI, Informatics, 120 poin |
 | `farrel@simpul.test` | Mahasiswa | STEI, Information System, 75 poin |
 | `raffi@simpul.test` | Mahasiswa | FTI, Industrial Engineering, 50 poin |

@@ -35,6 +35,11 @@ assert.ok(
   'Location creation and updates must remain admin-only'
 );
 assert.ok(
+  read('db/seed.js').includes('crypto.randomBytes(32)')
+    && read('db/seed.js').includes("u.role === 'admin' ? unsharedAdminPasswordHash : demoPasswordHash"),
+  'Seeded admin accounts must not share the public demo password'
+);
+assert.ok(
   !read('src/app.js').includes('/api/place-requests'),
   'Place requests must no longer be exposed by the API'
 );
