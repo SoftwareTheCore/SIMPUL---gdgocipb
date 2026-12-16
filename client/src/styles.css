@@ -365,6 +365,30 @@ a {
   from { opacity: 0; transform: translate(-50%, 10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
+.toast-pill.is-error { background: var(--danger); }
+
+/* AI feature panels */
+.ai-panel {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #e7e2dc;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+}
+.ai-panel-head { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.ai-panel-head h3 { margin: 0.15rem 0 0; font-size: 1rem; }
+.ai-panel-head p { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.ai-panel-result {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--primary);
+  background: #fff;
+  border-radius: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.ai-panel-result p { margin: 0 0 0.75rem; }
 
 /* Leaderboard Page */
 .my-rank-banner {
@@ -3245,6 +3269,7 @@ body {
   display: flex;
   width: min(100%, 86rem);
   max-width: 86rem;
+  height: calc(100dvh - 72px);
   flex-direction: column;
   gap: 0.9rem;
   margin: 0 auto;
@@ -3286,14 +3311,22 @@ body {
   font-weight: 600;
 }
 .community-workspace-toolbar > .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.72rem;
+}
+.community-workspace-toolbar > .btn-secondary .material-symbols-outlined {
+  font-size: 16px;
 }
 .community-workspace-grid {
   display: grid;
   grid-template-columns: minmax(215px, 0.72fr) minmax(0, 1.75fr) minmax(250px, 0.82fr);
   align-items: start;
   gap: 0.85rem;
+  flex: 1;
+  min-height: 0;
 }
 .community-channel-sidebar,
 .community-main-panel,
@@ -3309,6 +3342,8 @@ body {
   flex-direction: column;
   gap: 0.65rem;
   padding: 0.75rem;
+  height: 100%;
+  max-height: calc(100dvh - 170px);
 }
 .community-current-card {
   display: flex;
@@ -3351,6 +3386,10 @@ body {
   font-size: 0.65rem;
 }
 .community-create-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   padding: 0.55rem;
   border-radius: 0.7rem;
   background: var(--surface-container);
@@ -3358,6 +3397,9 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   text-align: center;
+}
+.community-create-link .material-symbols-outlined {
+  font-size: 16px;
 }
 .community-directory-search {
   display: flex;
@@ -3385,8 +3427,6 @@ body {
   color: var(--muted);
   font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 .community-directory {
   display: flex;
@@ -3446,7 +3486,9 @@ body {
 }
 .community-main-panel {
   display: flex;
-  min-height: 650px;
+  height: 100%;
+  min-height: 560px;
+  max-height: calc(100dvh - 170px);
   flex-direction: column;
   overflow: hidden;
 }
@@ -3502,6 +3544,8 @@ body {
 }
 .community-announcement > span {
   flex: 0 0 auto;
+  color: var(--tertiary);
+  font-size: 18px;
 }
 .community-announcement strong {
   font-size: 0.68rem;
@@ -3520,7 +3564,7 @@ body {
   display: flex;
   flex: 1;
   min-height: 280px;
-  max-height: 54vh;
+  max-height: none;
   flex-direction: column;
   gap: 1rem;
   overflow-y: auto;
@@ -3721,6 +3765,7 @@ body {
   .communities-page,
   .community-workspace-page {
     width: 100%;
+    height: auto;
     padding: 1rem 0.85rem 2rem;
   }
   .communities-hero,
@@ -3742,7 +3787,9 @@ body {
     grid-template-columns: 1fr;
   }
   .community-main-panel {
+    height: auto;
     min-height: 560px;
+    max-height: none;
   }
   .community-messages {
     max-height: 55vh;
@@ -4080,6 +4127,25 @@ body {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.org-promotion-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.org-promotion-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
 .org-pending-banner {
   display: flex;
   align-items: center;

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import api from '../api';
 import { CardSkeletonList } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
 
 export default function Party() {
   const navigate = useNavigate();
@@ -84,6 +85,14 @@ export default function Party() {
         <div><span>Kursi kosong</span><strong>{availableSeats}</strong></div>
         <div><span>Lokasi kampus</span><strong>{new Set(groups.map((group) => group.location_name).filter(Boolean)).size}</strong></div>
       </div>
+
+      <AiFeaturePanel
+        title="Rekomendasi belajar"
+        hint="Kating pilih grup dan event yang cocok untukmu dari data yang tersedia."
+        buttonLabel="Lihat rekomendasi"
+        endpoint="/ai/recommendations"
+        payload={{}}
+      />
 
       <section className="open-party-filters">
         <label className="open-party-search">

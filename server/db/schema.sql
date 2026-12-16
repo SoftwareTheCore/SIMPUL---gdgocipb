@@ -179,6 +179,20 @@ CREATE TABLE community_messages (
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE TABLE direct_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  sender_id INT NOT NULL,
+  recipient_id INT NOT NULL,
+  content TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  read_at TIMESTAMP NULL,
+  INDEX idx_direct_sender_recipient (sender_id, recipient_id, created_at),
+  INDEX idx_direct_recipient_sender (recipient_id, sender_id, created_at),
+  FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
+  CHECK (sender_id <> recipient_id)
+);
+
 CREATE TABLE events (
   id INT AUTO_INCREMENT PRIMARY KEY,
   organization_id INT NOT NULL,
@@ -188,10 +202,35 @@ CREATE TABLE events (
   start_at DATETIME NOT NULL,
   end_at DATETIME,
   capacity INT,
+  is_recruitment BOOLEAN NOT NULL DEFAULT FALSE,
+  view_count INT UNSIGNED NOT NULL DEFAULT 0,
   status ENUM('draft','published','cancelled') NOT NULL DEFAULT 'published',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
   FOREIGN KEY (location_id) REFERENCES locations(id)
+);
+
+CREATE TABLE paid_promotions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  event_id INT NOT NULL,
+  organization_id INT NOT NULL,
+  purpose ENUM('event','recruitment') NOT NULL DEFAULT 'event',
+  package_name VARCHAR(100) NOT NULL DEFAULT 'Paket Promosi Event',
+  price DECIMAL(12,2) NOT NULL,
+  status ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
+  payment_status ENUM('unpaid','paid') NOT NULL DEFAULT 'unpaid',
+  payment_reference VARCHAR(150) NULL,
+  requested_by INT NOT NULL,
+  reviewed_by INT NULL,
+  reviewed_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_paid_promotion_event (event_id),
+  INDEX idx_paid_promotion_status (status, payment_status),
+  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+  FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+  FOREIGN KEY (requested_by) REFERENCES users(id),
+  FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE event_applications (

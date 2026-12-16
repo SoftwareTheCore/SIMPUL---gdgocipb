@@ -6,6 +6,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import StudyRoomSidebar from '../components/StudyRoomSidebar';
 import StudyRoomWorkspace from '../components/StudyRoomWorkspace';
 import { PageSkeleton } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
 import {
   decodeQrFromImage,
   getQrCameraErrorMessage,
@@ -441,6 +442,14 @@ export default function GroupDetail() {
           </p>
         )}
       </div>
+
+      <AiFeaturePanel
+        title="Ringkasan grup"
+        hint="Poin penting dari deskripsi dan jadwal grup ini."
+        buttonLabel="Ringkas"
+        endpoint="/ai/summary"
+        payload={{ type: 'group', id }}
+      />
 
       <OpenPartyAttendance
         groupId={id}

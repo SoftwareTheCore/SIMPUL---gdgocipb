@@ -516,6 +516,101 @@
   margin-bottom: 32px;
 }
 
+.lp-hot-events-section {
+  padding: 72px 0;
+}
+
+.lp-hot-events-grid {
+  gap: 20px;
+}
+
+.lp-hot-event-card {
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.lp-hot-event-card:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.lp-hot-event-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp-hot-event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.lp-hot-event-badge .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.lp-hot-event-badge.is-hot {
+  background: #fff1e8;
+  color: #a63d12;
+}
+
+.lp-hot-event-badge.is-recruitment {
+  background: #e8f4ec;
+  color: #256b42;
+}
+
+.lp-hot-event-date {
+  margin-top: -4px;
+}
+
+.lp-hot-event-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.lp-hot-event-signals span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lp-hot-event-signals .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.lp-hot-event-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.lp-hot-event-cta .material-symbols-outlined {
+  transition: transform 180ms var(--ease-out);
+}
+
+.lp-hot-event-card:hover .lp-hot-event-cta .material-symbols-outlined {
+  transform: translateX(3px);
+}
+
 .lp-section-head--center {
   text-align: center;
   margin-left: auto;
@@ -800,6 +895,19 @@
 }
 
 @media (max-width: 640px) {
+  .lp-hot-events-section {
+    padding: 68px 0;
+  }
+
+  .lp-hot-events-section .lp-container {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .lp-hot-events-grid {
+    gap: 20px;
+  }
+
   .lp-marquee-item {
     width: 14rem;
   }

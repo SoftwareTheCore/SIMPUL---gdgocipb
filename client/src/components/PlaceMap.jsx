@@ -95,9 +95,13 @@ export default function PlaceMap({
   center = null
 }) {
   const defaultCenter = [
-    parseFloat(import.meta.env.VITE_MAP_LAT || '-6.8893'),
-    parseFloat(import.meta.env.VITE_MAP_LNG || '107.6104')
+    parseFloat(import.meta.env.VITE_MAP_LAT || '-6.5585'),
+    parseFloat(import.meta.env.VITE_MAP_LNG || '106.7285')
   ];
+  const dramatagaBounds = L.latLngBounds(
+    L.latLng(-6.5665, 106.7185),
+    L.latLng(-6.5505, 106.7385)
+  );
 
   const mapCenter = center || defaultCenter;
 
@@ -105,7 +109,11 @@ export default function PlaceMap({
     <div className={`placemap-wrapper ${mini ? 'placemap-mini' : 'placemap-full'}${pickMode ? ' is-picking' : ''}`}>
       <MapContainer
         center={mapCenter}
-        zoom={mini ? 15 : 16}
+        zoom={mini ? 15 : 15}
+        minZoom={14}
+        maxZoom={18}
+        maxBounds={dramatagaBounds}
+        maxBoundsViscosity={0.75}
         scrollWheelZoom={!mini}
         dragging={!mini}
         touchZoom={!mini}

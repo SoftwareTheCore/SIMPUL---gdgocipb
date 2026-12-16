@@ -72,5 +72,10 @@ assert.ok(
   read('src/middleware/errorHandler.js').includes("error: 'Internal server error'"),
   'Internal errors must not expose implementation messages'
 );
+assert.ok(
+  read('src/routes/ai.js').includes("req.user.role !== 'student'")
+    && read('src/routes/ai.js').includes("req.user.role !== 'organization'"),
+  'AI recommendations and drafts must stay role-gated'
+);
 
 console.log('audit guards: ok');

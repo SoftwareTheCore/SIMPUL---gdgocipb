@@ -2,7 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const authMiddleware = require('../middleware/auth');
 const { awardPoints } = require('../services/points');
-const { getReply } = require('../services/chatbot');
+const { publish } = require('../services/realtime');
 
 const router = express.Router();
 
@@ -92,6 +92,106 @@ router.post('/', authMiddleware, async (req, res, next) => {
   }
 });
 
+// GET /api/communities/direct/contacts - People available for direct chat
+router.get('/direct/contacts', authMiddleware, async (req, res, next) => {
+  try {
+    const [users] = await pool.query(
+      `SELECT id, name, role, faculty, major
+       FROM users
+       WHERE id != ? AND role IN ('student', 'organization')
+       ORDER BY name ASC
+       LIMIT 100`,
+      [req.user.id]
+    );
+    res.json(users);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/communities/direct/:userId/messages
+router.get('/direct/:userId/messages', authMiddleware, async (req, res, next) => {
+  try {
+    const otherUserId = Number(req.params.userId);
+    if (!Number.isInteger(otherUserId) || otherUserId < 1) {
+      return res.status(400).json({ error: 'User tidak valid.' });
+    }
+
+    const [[otherUser]] = await pool.query(
+      'SELECT id, name, role, faculty, major FROM users WHERE id = ?',
+      [otherUserId]
+    );
+    if (!otherUser) return res.status(404).json({ error: 'Pengguna tidak ditemukan.' });
+
+    const [messages] = await pool.query(
+      `SELECT dm.id, dm.sender_id, dm.recipient_id, dm.content, dm.created_at,
+              sender.name AS sender_name
+       FROM direct_messages dm
+       JOIN users sender ON sender.id = dm.sender_id
+       WHERE (dm.sender_id = ? AND dm.recipient_id = ?)
+          OR (dm.sender_id = ? AND dm.recipient_id = ?)
+       ORDER BY dm.created_at ASC, dm.id ASC
+       LIMIT 100`,
+      [req.user.id, otherUserId, otherUserId, req.user.id]
+    );
+
+    await pool.query(
+      `UPDATE direct_messages
+       SET read_at = NOW()
+       WHERE sender_id = ? AND recipient_id = ? AND read_at IS NULL`,
+      [otherUserId, req.user.id]
+    );
+
+    res.json({ user: otherUser, messages });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/communities/direct/:userId/messages
+router.post('/direct/:userId/messages', authMiddleware, async (req, res, next) => {
+  try {
+    const recipientId = Number(req.params.userId);
+    const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+    if (!Number.isInteger(recipientId) || recipientId < 1) {
+      return res.status(400).json({ error: 'User tidak valid.' });
+    }
+    if (!content) return res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
+    if (recipientId === req.user.id) {
+      return res.status(400).json({ error: 'Tidak bisa mengirim pesan kepada diri sendiri.' });
+    }
+
+    const [[recipient]] = await pool.query(
+      'SELECT id, name, role FROM users WHERE id = ? AND role IN (\'student\', \'organization\')',
+      [recipientId]
+    );
+    if (!recipient) return res.status(404).json({ error: 'Pengguna tidak ditemukan.' });
+
+    const [result] = await pool.query(
+      `INSERT INTO direct_messages (sender_id, recipient_id, content)
+       VALUES (?, ?, ?)`,
+      [req.user.id, recipientId, content.slice(0, 500)]
+    );
+
+    const message = {
+      id: result.insertId,
+      sender_id: req.user.id,
+      recipient_id: recipientId,
+      sender_name: req.user.name,
+      content: content.slice(0, 500),
+      created_at: new Date()
+    };
+
+    publish({ type: 'direct_message', message }, (user) => (
+      Number(user.id) === req.user.id || Number(user.id) === recipientId
+    ));
+
+    res.status(201).json({ message });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // POST /api/communities/:id/join (Join community)
 router.post('/:id/join', authMiddleware, async (req, res, next) => {
   try {
@@ -153,7 +253,7 @@ router.get('/:id/messages', authMiddleware, async (req, res, next) => {
               u.name AS author_name, u.role AS author_role
        FROM community_messages m
        JOIN users u ON u.id = m.user_id
-       WHERE m.community_id = ?
+       WHERE m.community_id = ? AND m.is_auto_reply = FALSE
        ORDER BY m.created_at ASC, m.id ASC
        LIMIT ?`,
       [communityId, limit]
@@ -169,16 +269,16 @@ router.get('/:id/messages', authMiddleware, async (req, res, next) => {
   }
 });
 
-// POST /api/communities/:id/messages (Send message & trigger rule-based reply)
+// POST /api/communities/:id/messages (Human-to-human community chat)
 router.post('/:id/messages', authMiddleware, async (req, res, next) => {
   const conn = await pool.getConnection();
+  let committed = false;
   try {
     await conn.beginTransaction();
     const communityId = req.params.id;
     const userId = req.user.id;
     const { content, isBroadcast = false } = req.body;
 
-    // 1. Verify membership
     const [memRows] = await conn.query(
       'SELECT role FROM community_members WHERE community_id = ? AND user_id = ?',
       [communityId, userId]
@@ -189,104 +289,44 @@ router.post('/:id/messages', authMiddleware, async (req, res, next) => {
     }
 
     const memberRole = memRows[0].role;
-
     if (!content || !content.trim()) {
       await conn.rollback();
       return res.status(400).json({ error: 'Message content cannot be empty.' });
     }
-
-    const trimmedContent = content.trim().slice(0, 500);
-
-    // If broadcast, require admin role
     if (isBroadcast && memberRole !== 'admin') {
       await conn.rollback();
       return res.status(403).json({ error: 'Only community admins can send broadcast announcements.' });
     }
 
-    // 2. Fetch community & persona bot details
-    const [commRows] = await conn.query(
-      'SELECT id, name, organization_id, created_by, bot_user_id FROM communities WHERE id = ?',
-      [communityId]
-    );
-    if (commRows.length === 0) {
-      await conn.rollback();
-      return res.status(404).json({ error: 'Community not found.' });
-    }
-    const community = commRows[0];
-
-    // Fetch user info for chatbot context
+    const trimmedContent = content.trim().slice(0, 500);
     const [[currentUser]] = await conn.query('SELECT id, name, role FROM users WHERE id = ?', [userId]);
-
-    // 3. Insert user message
     const [userMsgResult] = await conn.query(
       `INSERT INTO community_messages (community_id, user_id, content, is_broadcast, is_auto_reply)
        VALUES (?, ?, ?, ?, FALSE)`,
       [communityId, userId, trimmedContent, Boolean(isBroadcast)]
     );
+    const pointsResult = await awardPoints(conn, userId, 'send_message');
 
-    const userMsg = {
+    await conn.commit();
+    committed = true;
+
+    const message = {
       id: userMsgResult.insertId,
       community_id: parseInt(communityId, 10),
       user_id: userId,
       author_name: currentUser.name,
+      author_role: currentUser.role,
       content: trimmedContent,
       is_broadcast: Boolean(isBroadcast),
       is_auto_reply: false,
       created_at: new Date()
     };
 
-    // 4. Award send_message points (+1 pt, daily cap 10) - FR-COM-6
-    const pointsResult = await awardPoints(conn, userId, 'send_message');
+    publish({ type: 'community_message', communityId: parseInt(communityId, 10), message });
 
-    // 5. If broadcast: no auto-reply
-    if (isBroadcast) {
-      await conn.commit();
-      return res.status(201).json({
-        message: userMsg,
-        reply: null,
-        points: pointsResult
-      });
-    }
-
-    // 6. Generate auto-reply using rule-based engine (Appendix B)
-    const replyText = await getReply(trimmedContent, {
-      user: currentUser,
-      community,
-      db: conn
-    });
-
-    let botMsg = null;
-    if (replyText) {
-      const botUserId = community.bot_user_id || community.created_by || userId;
-      const [[botUser]] = await conn.query('SELECT name FROM users WHERE id = ?', [botUserId]);
-
-      const [botMsgResult] = await conn.query(
-        `INSERT INTO community_messages (community_id, user_id, content, is_broadcast, is_auto_reply, created_at)
-         VALUES (?, ?, ?, FALSE, TRUE, DATE_ADD(NOW(), INTERVAL 1 SECOND))`,
-        [communityId, botUserId, replyText]
-      );
-
-      botMsg = {
-        id: botMsgResult.insertId,
-        community_id: parseInt(communityId, 10),
-        user_id: botUserId,
-        author_name: botUser ? botUser.name : 'Community Assistant',
-        content: replyText,
-        is_broadcast: false,
-        is_auto_reply: true,
-        created_at: new Date(Date.now() + 1000)
-      };
-    }
-
-    await conn.commit();
-
-    res.status(201).json({
-      message: userMsg,
-      reply: botMsg,
-      points: pointsResult
-    });
+    res.status(201).json({ message, reply: null, points: pointsResult });
   } catch (err) {
-    await conn.rollback();
+    if (!committed) await conn.rollback();
     next(err);
   } finally {
     conn.release();

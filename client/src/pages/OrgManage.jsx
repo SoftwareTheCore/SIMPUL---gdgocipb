@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { CardSkeletonList, PageSkeleton } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
 
 const OrganizationAnalyticsChart = lazy(() => import('../components/OrganizationAnalyticsChart'));
 
@@ -28,7 +29,10 @@ export default function OrgManage() {
     location_id: '',
     start_at: '',
     end_at: '',
-    capacity: ''
+    capacity: '',
+    is_recruitment: false,
+    promote: false,
+    payment_reference: ''
   });
   const [eventSubmitting, setEventSubmitting] = useState(false);
   const [toast, setToast] = useState('');
@@ -143,10 +147,13 @@ export default function OrgManage() {
         location_id: eventForm.location_id,
         start_at: eventForm.start_at,
         end_at: eventForm.end_at || null,
-        capacity: eventForm.capacity ? parseInt(eventForm.capacity, 10) : null
+        capacity: eventForm.capacity ? parseInt(eventForm.capacity, 10) : null,
+        is_recruitment: eventForm.is_recruitment,
+        promote: eventForm.promote,
+        payment_reference: eventForm.payment_reference || null
       });
       showToast('Event published successfully!');
-      setEventForm({ title: '', description: '', location_id: locations[0]?.id || '', start_at: '', end_at: '', capacity: '' });
+      setEventForm({ title: '', description: '', location_id: locations[0]?.id || '', start_at: '', end_at: '', capacity: '', is_recruitment: false, promote: false, payment_reference: '' });
       navigate(`/orgs/${id}/events`);
     } catch (err) {
       showToast(err.response?.data?.error || 'Failed to publish event');
@@ -315,6 +322,38 @@ export default function OrgManage() {
               </div>
             </div>
 
+            <div className="form-row">
+              <label className="org-promotion-option">
+                <input
+                  type="checkbox"
+                  checked={eventForm.is_recruitment}
+                  onChange={(e) => setEventForm({ ...eventForm, is_recruitment: e.target.checked })}
+                />
+                <span>Event recruitment anggota</span>
+              </label>
+              <label className="org-promotion-option">
+                <input
+                  type="checkbox"
+                  checked={eventForm.promote}
+                  onChange={(e) => setEventForm({ ...eventForm, promote: e.target.checked })}
+                />
+                <span>Promosikan berbayar - Rp150.000/event</span>
+              </label>
+            </div>
+
+            {eventForm.promote && (
+              <div className="form-group">
+                <label>Referensi pembayaran</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Nomor transfer atau ID pembayaran"
+                  value={eventForm.payment_reference}
+                  onChange={(e) => setEventForm({ ...eventForm, payment_reference: e.target.value })}
+                />
+              </div>
+            )}
+
             <div className="form-group">
               <label>Deskripsi & agenda</label>
               <textarea
@@ -324,6 +363,21 @@ export default function OrgManage() {
                 onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
               />
             </div>
+
+            <AiFeaturePanel
+              title="Draft deskripsi event"
+              hint="Isi nama event dulu. Draft tetap bisa kamu edit sebelum dipublikasikan."
+              buttonLabel="Buat draft"
+              endpoint="/ai/draft"
+              payload={{
+                kind: 'event_description',
+                organization_id: id,
+                title: eventForm.title,
+                place: locations.find((loc) => String(loc.id) === String(eventForm.location_id))?.name || '',
+                start_at: eventForm.start_at,
+              }}
+              onApply={(text) => setEventForm((prev) => ({ ...prev, description: text }))}
+            />
 
             <button type="submit" disabled={eventSubmitting} className="btn-primary">
               {eventSubmitting ? 'Mempublikasikan...' : 'Publikasikan event'}

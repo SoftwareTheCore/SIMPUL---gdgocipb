@@ -14,6 +14,7 @@ const leaderboardRoutes = require('./routes/leaderboard');
 const badgesRoutes = require('./routes/badges');
 const collabRoutes = require('./routes/collab');
 const adminRoutes = require('./routes/admin');
+const aiRoutes = require('./routes/ai');
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/leaderboard', leaderboardRoutes);
 app.use('/api/badges', badgesRoutes);
 app.use('/api/collab-requests', collabRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/api', meRoutes);
 
 // Central error handler

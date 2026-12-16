@@ -1,0 +1,30 @@
+.kating-mark {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 var(--kating-mark-size);
+  align-items: center;
+  justify-content: center;
+  width: var(--kating-mark-size);
+  height: var(--kating-mark-size);
+  border-radius: 30%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.kating-mark-symbol {
+  display: block;
+  color: inherit;
+  font-size: var(--kating-symbol-size);
+  line-height: 1;
+}
+
+.kating-mark-spark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--kating-spark-size);
+  height: var(--kating-spark-size);
+  border: 1.5px solid var(--card);
+  border-radius: 50%;
+  background: var(--accent);
+}

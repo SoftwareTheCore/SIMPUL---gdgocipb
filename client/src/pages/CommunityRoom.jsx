@@ -15,7 +15,6 @@ export default function CommunityRoom() {
   const [inputText, setInputText] = useState('');
   const [directorySearch, setDirectorySearch] = useState('');
   const [isBroadcast, setIsBroadcast] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -63,6 +62,42 @@ export default function CommunityRoom() {
   }, [id]);
 
   useEffect(() => {
+    const token = localStorage.getItem('kolaborin_token');
+    if (!token) return undefined;
+
+    let socket;
+    let reconnectTimer;
+    let stopped = false;
+
+    const connect = () => {
+      socket = new WebSocket(`ws://${window.location.hostname}:4000/ws/chat?token=${encodeURIComponent(token)}`);
+      socket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload.type !== 'community_message' || Number(payload.communityId) !== Number(id)) return;
+          setMessages((current) => (
+            current.some((item) => item.id === payload.message.id)
+              ? current
+              : [...current, payload.message]
+          ));
+        } catch (err) {
+          console.error('Pesan komunitas WebSocket tidak valid:', err);
+        }
+      };
+      socket.onclose = () => {
+        if (!stopped) reconnectTimer = window.setTimeout(connect, 1500);
+      };
+    };
+
+    connect();
+    return () => {
+      stopped = true;
+      window.clearTimeout(reconnectTimer);
+      if (socket) socket.close();
+    };
+  }, [id]);
+
+  useEffect(() => {
     let active = true;
     api.get('/communities')
       .then((res) => {
@@ -80,7 +115,7 @@ export default function CommunityRoom() {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, isTyping]);
+  }, [messages]);
 
   const filteredCommunities = useMemo(() => {
     const query = directorySearch.trim().toLowerCase();
@@ -102,39 +137,23 @@ export default function CommunityRoom() {
     const content = inputText.trim();
     setInputText('');
 
-    const optimisticMsg = {
-      id: Date.now(),
-      user_id: user.id,
-      author_name: user.name,
-      content,
-      is_broadcast: isBroadcast,
-      is_auto_reply: false,
-      created_at: new Date()
-    };
-
-    setMessages((prev) => [...prev, optimisticMsg]);
     setSubmitting(true);
 
     try {
-      if (!isBroadcast) setIsTyping(true);
       const res = await api.post(`/communities/${id}/messages`, { content, isBroadcast });
+
+      setMessages((current) => (
+        current.some((item) => item.id === res.data.message.id)
+          ? current
+          : [...current, res.data.message]
+      ));
 
       if (res.data.points?.awarded > 0) {
         showToast(`+${res.data.points.awarded} XP`);
         refreshProfile();
       }
-
       setIsBroadcast(false);
-      if (res.data.reply) {
-        setTimeout(() => {
-          setIsTyping(false);
-          setMessages((prev) => [...prev, res.data.reply]);
-        }, 800);
-      } else {
-        setIsTyping(false);
-      }
     } catch (err) {
-      setIsTyping(false);
       showToast(err.response?.data?.error || 'Pesan gagal dikirim.');
       loadMessages();
     } finally {
@@ -171,9 +190,12 @@ export default function CommunityRoom() {
             <span className="eyebrow">Community Chat Hub</span>
             <h1>Ruang diskusi kampus</h1>
           </div>
-          <span className="community-prototype-status">Sinkronisasi manual</span>
+          <span className="community-prototype-status">Realtime WebSocket</span>
         </div>
-        <Link to="/communities" className="btn-secondary">＋ Buat / gabung channel</Link>
+        <Link to="/communities" className="btn-secondary">
+          <span className="material-symbols-outlined" aria-hidden="true">add</span>
+          Buat atau gabung channel
+        </Link>
       </header>
 
       <div className="community-workspace-grid">
@@ -185,9 +207,12 @@ export default function CommunityRoom() {
               <span>{community.org_name || communityDirectoryItem?.category || 'Komunitas kampus'}</span>
             </div>
           </div>
-          <Link to="/communities" className="community-create-link">＋ Jelajahi komunitas</Link>
+          <Link to="/communities" className="community-create-link">
+            <span className="material-symbols-outlined" aria-hidden="true">explore</span>
+            Jelajahi komunitas
+          </Link>
           <label className="community-directory-search">
-            <span aria-hidden="true">⌕</span>
+            <span className="material-symbols-outlined" aria-hidden="true">search</span>
             <input
               type="search"
               placeholder="Cari komunitas..."
@@ -218,8 +243,8 @@ export default function CommunityRoom() {
             </nav>
           )}
           <div className="community-sidebar-note">
-            <strong>Prototype chat</strong>
-            <p>Balasan otomatis menggunakan aturan sederhana, bukan sinkronisasi realtime.</p>
+            <strong>Pesan langsung</strong>
+            <Link to="/messages">Lihat percakapan antar mahasiswa dan organisasi</Link>
           </div>
         </aside>
 
@@ -238,7 +263,7 @@ export default function CommunityRoom() {
 
           {latestBroadcast && (
             <div className="community-announcement">
-              <span aria-hidden="true">📢</span>
+              <span className="material-symbols-outlined" aria-hidden="true">campaign</span>
               <div>
                 <strong>Pengumuman terbaru · {latestBroadcast.author_name}</strong>
                 <p>{latestBroadcast.content}</p>
@@ -270,7 +295,6 @@ export default function CommunityRoom() {
             })}
 
             {messages.length === 0 && !loading && <p className="community-messages-empty">Belum ada percakapan. Mulai diskusi di bawah.</p>}
-            {isTyping && <div className="community-typing">SIMPUL Bot sedang menyiapkan balasan…</div>}
             <div ref={messagesEndRef} />
           </div>
 

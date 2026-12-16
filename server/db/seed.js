@@ -22,7 +22,7 @@ async function seed() {
   // Disable FK checks to clear tables
   await pool.query('SET FOREIGN_KEY_CHECKS = 0');
   const tables = [
-    'user_badges', 'badges', 'point_transactions', 'point_rules',
+    'paid_promotions', 'user_badges', 'badges', 'point_transactions', 'point_rules',
     'organization_meetings', 'event_applications', 'events', 'community_messages', 'community_members',
     'communities', 'group_posts', 'study_group_members', 'study_groups',
     'place_requests', 'location_ratings', 'locations', 'collaboration_requests', 'organizations',
@@ -190,16 +190,24 @@ async function seed() {
 
   // 9. Published Events
   await pool.query(`
-    INSERT INTO events (id, organization_id, title, description, location_id, start_at, end_at, capacity, status)
+    INSERT INTO events (id, organization_id, title, description, location_id, start_at, end_at, capacity, is_recruitment, status)
     VALUES
-    (1, 1, 'Tech Talk: Scale to Millions with Microservices', 'Seminar teknologi mendalam membahas arsitektur cloud modern dan containerization.', 4, DATE_ADD(NOW(), INTERVAL 3 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 3 DAY), INTERVAL 3 HOUR), 100, 'published'),
-    (2, 1, 'Hands-on Workshop: SQL Optimization Mastery', 'Praktik langsung indexing, query explain plan, dan performance tuning pada MySQL.', 2, DATE_ADD(NOW(), INTERVAL 5 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 5 DAY), INTERVAL 2 HOUR), 30, 'published'),
-    (3, 3, 'Google Solution Challenge ITB Hackday', 'Ajang kolaborasi membangun solusi nyata berbasis Google Cloud dan AI untuk SGDs.', 4, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 7 DAY), INTERVAL 8 HOUR), 80, 'published'),
-    (4, 3, 'Intro to Flutter & Cross-Platform UI', 'Tutorial membangun antarmuka web dan mobile dalam satu codebase menggunakan Flutter.', 1, DATE_ADD(NOW(), INTERVAL 10 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 10 DAY), INTERVAL 3 HOUR), 40, 'published'),
-    (5, 1, 'Career Prep: Software Engineering Mock Interview', 'Sesi latihan wawancara teknis dan review resume bersama para alumni industri teknologi.', 6, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 14 DAY), INTERVAL 4 HOUR), 25, 'published')
+    (1, 1, 'Tech Talk: Scale to Millions with Microservices', 'Seminar teknologi mendalam membahas arsitektur cloud modern dan containerization.', 4, DATE_ADD(NOW(), INTERVAL 3 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 3 DAY), INTERVAL 3 HOUR), 100, FALSE, 'published'),
+    (2, 1, 'Hands-on Workshop: SQL Optimization Mastery', 'Praktik langsung indexing, query explain plan, dan performance tuning pada MySQL.', 2, DATE_ADD(NOW(), INTERVAL 5 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 5 DAY), INTERVAL 2 HOUR), 30, FALSE, 'published'),
+    (3, 3, 'Google Solution Challenge ITB Hackday', 'Ajang kolaborasi membangun solusi nyata berbasis Google Cloud dan AI untuk SGDs.', 4, DATE_ADD(NOW(), INTERVAL 7 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 7 DAY), INTERVAL 8 HOUR), 80, TRUE, 'published'),
+    (4, 3, 'Intro to Flutter & Cross-Platform UI', 'Tutorial membangun antarmuka web dan mobile dalam satu codebase menggunakan Flutter.', 1, DATE_ADD(NOW(), INTERVAL 10 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 10 DAY), INTERVAL 3 HOUR), 40, FALSE, 'published'),
+    (5, 1, 'Career Prep: Software Engineering Mock Interview', 'Sesi latihan wawancara teknis dan review resume bersama para alumni industri teknologi.', 6, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 14 DAY), INTERVAL 4 HOUR), 25, FALSE, 'published')
   `);
 
   await seedLiveSpotDemo(pool);
+
+  await pool.query(`
+    INSERT INTO paid_promotions
+      (event_id, organization_id, purpose, package_name, price, status, payment_status, payment_reference, requested_by, reviewed_by, reviewed_at)
+    VALUES
+      (1, 1, 'event', 'Paket Promosi Event', 150000, 'approved', 'paid', 'DEMO-EVT-001', 5, 1, NOW()),
+      (3, 3, 'recruitment', 'Paket Promosi Event', 150000, 'approved', 'paid', 'DEMO-RCT-001', 6, 1, NOW())
+  `);
 
   await pool.query(`
     INSERT INTO event_applications (event_id, user_id, message, status) VALUES

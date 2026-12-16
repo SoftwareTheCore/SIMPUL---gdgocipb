@@ -86,9 +86,12 @@ export default function Communities() {
           <h1>Temukan ruang diskusi yang tepat</h1>
           <p>Gabung komunitas, bertukar ide, dan ikuti percakapan kampus.</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary">
-          ＋ Buat komunitas
-        </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <Link to="/messages" className="btn-secondary">Pesan langsung</Link>
+          <button onClick={() => setShowModal(true)} className="btn-primary">
+            ＋ Buat komunitas
+          </button>
+        </div>
       </section>
 
       <section className="communities-controls">

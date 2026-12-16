@@ -6,6 +6,47 @@ const { awardPoints } = require('../services/points');
 
 const router = express.Router();
 
+// GET /api/events/featured (Public landing and student Home feed)
+router.get('/featured', async (req, res, next) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT e.id, e.title, e.description, e.start_at, e.end_at,
+             e.is_recruitment, e.view_count, o.name AS org_name,
+             l.name AS location_name,
+             COUNT(DISTINCT ea.id) AS application_count,
+             COUNT(DISTINCT CASE WHEN ea.status = 'accepted' THEN ea.id END) AS accepted_count,
+             pp.status AS promotion_status, pp.payment_status, pp.price,
+             (e.view_count + COUNT(DISTINCT ea.id) * 3) AS hot_score
+      FROM events e
+      JOIN organizations o ON o.id = e.organization_id
+      LEFT JOIN locations l ON l.id = e.location_id
+      LEFT JOIN event_applications ea ON ea.event_id = e.id
+      LEFT JOIN paid_promotions pp ON pp.event_id = e.id
+      WHERE e.status = 'published' AND e.start_at >= NOW()
+      GROUP BY e.id, e.title, e.description, e.start_at, e.end_at,
+               e.is_recruitment, e.view_count, o.name, l.name,
+               pp.status, pp.payment_status, pp.price
+      ORDER BY
+        CASE WHEN pp.status = 'approved' AND pp.payment_status = 'paid' THEN 0 ELSE 1 END,
+        hot_score DESC,
+        e.start_at ASC
+      LIMIT 12
+    `);
+
+    res.json(rows.map(row => ({
+      ...row,
+      is_recruitment: Boolean(row.is_recruitment),
+      view_count: Number(row.view_count),
+      application_count: Number(row.application_count),
+      accepted_count: Number(row.accepted_count),
+      hot_score: Number(row.hot_score),
+      is_promoted: row.promotion_status === 'approved' && row.payment_status === 'paid'
+    })));
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/events (Browse published upcoming events)
 router.get('/', authMiddleware, async (req, res, next) => {
   try {
@@ -36,6 +77,44 @@ router.get('/', authMiddleware, async (req, res, next) => {
   }
 });
 
+// GET /api/events/public/:id (Public read-only detail for landing event cards)
+router.get('/public/:id', async (req, res, next) => {
+  try {
+    const [eventRows] = await pool.query(
+      `SELECT e.id, e.organization_id, e.title, e.description, e.location_id,
+              e.start_at, e.end_at, e.capacity, e.status, e.created_at,
+              o.name AS org_name, o.status AS org_status,
+              l.name AS location_name, l.address AS location_address,
+              CAST(l.latitude AS DOUBLE) AS latitude,
+              CAST(l.longitude AS DOUBLE) AS longitude
+       FROM events e
+       JOIN organizations o ON o.id = e.organization_id
+       LEFT JOIN locations l ON l.id = e.location_id
+       WHERE e.id = ? AND e.status = 'published' AND e.start_at >= NOW()`,
+      [req.params.id]
+    );
+
+    if (eventRows.length === 0) {
+      return res.status(404).json({ error: 'Event not found.' });
+    }
+
+    await pool.query('UPDATE events SET view_count = view_count + 1 WHERE id = ?', [req.params.id]);
+    const [[countRow]] = await pool.query(
+      "SELECT COUNT(*) AS accepted_count FROM event_applications WHERE event_id = ? AND status = 'accepted'",
+      [req.params.id]
+    );
+
+    res.json({
+      event: eventRows[0],
+      myApplication: null,
+      acceptedCount: Number(countRow.accepted_count),
+      isOwner: false
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/events/:id (Detail + myApplication + counts)
 router.get('/:id', authMiddleware, async (req, res, next) => {
   try {
@@ -61,6 +140,8 @@ router.get('/:id', authMiddleware, async (req, res, next) => {
     }
 
     const event = eventRows[0];
+
+    await pool.query('UPDATE events SET view_count = view_count + 1 WHERE id = ?', [eventId]);
 
     const [appRows] = await pool.query(
       'SELECT id, message, status, applied_at, checked_in_at FROM event_applications WHERE event_id = ? AND user_id = ?',
@@ -145,7 +226,10 @@ router.post('/', authMiddleware, async (req, res, next) => {
       return res.status(403).json({ error: 'Only organization accounts can publish events.' });
     }
     const userId = req.user.id;
-    const { organization_id, title, description, location_id, start_at, end_at, capacity } = req.body;
+    const {
+      organization_id, title, description, location_id, start_at, end_at, capacity,
+      is_recruitment, promote, payment_reference
+    } = req.body;
 
     if (!organization_id || !title || !start_at) {
       return res.status(400).json({ error: 'Organization, title, and start time are required.' });
@@ -206,8 +290,8 @@ router.post('/', authMiddleware, async (req, res, next) => {
     }
 
     const [result] = await conn.query(
-      `INSERT INTO events (organization_id, title, description, location_id, start_at, end_at, capacity, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'published')`,
+      `INSERT INTO events (organization_id, title, description, location_id, start_at, end_at, capacity, is_recruitment, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'published')`,
       [
         organization_id,
         title.trim(),
@@ -215,15 +299,34 @@ router.post('/', authMiddleware, async (req, res, next) => {
         location_id || null,
         start_at,
         end_at || null,
-        capacity ? parseInt(capacity, 10) : null
+        capacity ? parseInt(capacity, 10) : null,
+        is_recruitment === true || is_recruitment === 'true' ? 1 : 0
       ]
     );
+
+    if (promote === true || promote === 'true') {
+      await conn.query(
+        `INSERT INTO paid_promotions
+         (event_id, organization_id, purpose, package_name, price, status, payment_status, payment_reference, requested_by)
+         VALUES (?, ?, ?, 'Paket Promosi Event', 150000, 'pending', 'paid', ?, ?)`,
+        [
+          result.insertId,
+          organization_id,
+          is_recruitment === true || is_recruitment === 'true' ? 'recruitment' : 'event',
+          payment_reference ? payment_reference.trim().slice(0, 150) : null,
+          userId
+        ]
+      );
+    }
 
     await conn.commit();
     transactionStarted = false;
     res.status(201).json({
       id: result.insertId,
-      message: 'Event published successfully.'
+      promotionRequested: promote === true || promote === 'true',
+      message: (promote === true || promote === 'true')
+        ? 'Event dipublikasikan. Permintaan promosi berbayar menunggu persetujuan admin.'
+        : 'Event published successfully.'
     });
   } catch (err) {
     if (conn && transactionStarted) await conn.rollback();

@@ -7,6 +7,7 @@ export default function Admin() {
   const [activeTab, setActiveTab] = useState('orgs');
   const [pendingOrgs, setPendingOrgs] = useState([]);
   const [pendingBadges, setPendingBadges] = useState([]);
+  const [pendingPromotions, setPendingPromotions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -19,12 +20,14 @@ export default function Admin() {
   const loadAllQueues = async () => {
     setError('');
     try {
-      const [resOrgs, resBadges] = await Promise.all([
+      const [resOrgs, resBadges, resPromotions] = await Promise.all([
         api.get('/admin/orgs/pending'),
-        api.get('/admin/badges/pending')
+        api.get('/admin/badges/pending'),
+        api.get('/admin/promotions/pending')
       ]);
       setPendingOrgs(resOrgs.data);
       setPendingBadges(resBadges.data);
+      setPendingPromotions(resPromotions.data);
     } catch (err) {
       console.error(err);
       setError(err.response?.data?.error || 'Data panel admin gagal dimuat.');
@@ -44,6 +47,16 @@ export default function Admin() {
       loadAllQueues();
     } catch (err) {
       showToast(err.response?.data?.error || `Failed to ${action} organization`);
+    }
+  };
+
+  const handlePromotionAction = async (id, action) => {
+    try {
+      const res = await api.patch(`/admin/promotions/${id}`, { action });
+      showToast(res.data.message);
+      loadAllQueues();
+    } catch (err) {
+      showToast(err.response?.data?.error || `Failed to ${action} promotion`);
     }
   };
 
@@ -85,6 +98,13 @@ export default function Admin() {
         >
           Campus Radar ↗
         </Link>
+        <button
+          onClick={() => setActiveTab('promotions')}
+          className={activeTab === 'promotions' ? 'btn-primary' : 'btn-secondary'}
+          style={{ fontSize: '0.85rem' }}
+        >
+          Promosi ({pendingPromotions.length})
+        </button>
         <button
           onClick={() => setActiveTab('badges')}
           className={activeTab === 'badges' ? 'btn-primary' : 'btn-secondary'}
@@ -144,7 +164,41 @@ export default function Admin() {
             </div>
           )}
 
-          {/* TAB 2: BADGES */}
+          {/* TAB 2: PAID PROMOTIONS */}
+          {activeTab === 'promotions' && (
+            <div>
+              {pendingPromotions.length === 0 ? (
+                <div className="empty-state" style={{ padding: '3rem 1rem', background: 'var(--card)', borderRadius: 'var(--radius-card)', border: '1px solid var(--border)' }}>
+                  Tidak ada permintaan promosi berbayar.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {pendingPromotions.map((promotion) => (
+                    <div key={promotion.id} className="dash-card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem' }}>
+                        <div>
+                          <span className="tag-subject">{promotion.purpose === 'recruitment' ? 'Recruitment anggota' : 'Promosi event'}</span>
+                          <h3 style={{ marginTop: '0.3rem' }}>{promotion.event_title}</h3>
+                          <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
+                            {promotion.organization_name} · Rp{promotion.price.toLocaleString('id-ID')} · Pembayaran {promotion.payment_status}
+                          </p>
+                          {promotion.payment_reference && (
+                            <p style={{ fontSize: '0.85rem' }}>Referensi: <strong>{promotion.payment_reference}</strong></p>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <button onClick={() => handlePromotionAction(promotion.id, 'reject')} className="btn-secondary" style={{ color: 'var(--danger)', borderColor: 'var(--danger)', fontSize: '0.85rem' }}>Tolak</button>
+                          <button onClick={() => handlePromotionAction(promotion.id, 'approve')} className="btn-primary" style={{ fontSize: '0.85rem' }}>Setujui &amp; Aktifkan</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 3: BADGES */}
           {activeTab === 'badges' && (
             <div>
               {pendingBadges.length === 0 ? (

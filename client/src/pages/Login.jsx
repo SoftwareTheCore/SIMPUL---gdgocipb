@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import api from '../api';
 
@@ -18,6 +18,7 @@ export default function Login() {
   const [highlightInputs, setHighlightInputs] = useState(false);
 
   const { login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const handleLoginSubmit = async (e, customEmail, customPassword) => {
@@ -34,7 +35,8 @@ export default function Login() {
         password: loginPassword,
       });
       login(res.data.token, res.data.user);
-      navigate('/');
+      const destination = location.state?.from;
+      navigate(destination?.pathname || '/');
     } catch (err) {
       setError(err.response?.data?.error || 'Gagal masuk. Periksa kembali email dan kata sandi Anda.');
     } finally {

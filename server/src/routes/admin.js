@@ -166,7 +166,52 @@ router.patch('/orgs/:id', async (req, res, next) => {
   }
 });
 
-// --- 2. BADGES QUEUE ---
+// --- 2. PAID PROMOTION QUEUE ---
+
+router.get('/promotions/pending', async (req, res, next) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT pp.id, pp.event_id, pp.organization_id, pp.purpose, pp.package_name,
+             pp.price, pp.status, pp.payment_status, pp.payment_reference, pp.created_at,
+             e.title AS event_title, e.start_at,
+             o.name AS organization_name, u.name AS requested_by_name
+      FROM paid_promotions pp
+      JOIN events e ON e.id = pp.event_id
+      JOIN organizations o ON o.id = pp.organization_id
+      JOIN users u ON u.id = pp.requested_by
+      WHERE pp.status = 'pending'
+      ORDER BY pp.created_at ASC
+    `);
+    res.json(rows.map(row => ({ ...row, price: Number(row.price) })));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/promotions/:id', async (req, res, next) => {
+  try {
+    const { action } = req.body;
+    if (!['approve', 'reject'].includes(action)) {
+      return res.status(400).json({ error: "Action must be 'approve' or 'reject'." });
+    }
+
+    const status = action === 'approve' ? 'approved' : 'rejected';
+    const [result] = await pool.query(`
+      UPDATE paid_promotions
+      SET status = ?, reviewed_by = ?, reviewed_at = NOW()
+      WHERE id = ? AND status = 'pending'
+    `, [status, req.user.id, req.params.id]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Pending promotion not found.' });
+    }
+    res.json({ message: `Promosi ${status === 'approved' ? 'disetujui' : 'ditolak'}.` });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --- 3. BADGES QUEUE ---
 
 // GET /api/admin/badges/pending
 router.get('/badges/pending', async (req, res, next) => {

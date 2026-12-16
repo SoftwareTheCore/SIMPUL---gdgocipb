@@ -180,6 +180,72 @@ router.get('/:id/analytics', authMiddleware, async (req, res, next) => {
   }
 });
 
+// GET /api/orgs/:id/promotions (Owner promotion requests)
+router.get('/:id/promotions', authMiddleware, async (req, res, next) => {
+  try {
+    const orgId = req.params.id;
+    const [orgRows] = await pool.query(
+      'SELECT id FROM organizations WHERE id = ? AND owner_id = ?',
+      [orgId, req.user.id]
+    );
+    if (orgRows.length === 0) {
+      return res.status(404).json({ error: 'Organization not found.' });
+    }
+
+    const [rows] = await pool.query(`
+      SELECT pp.*, e.title AS event_title, e.start_at, e.is_recruitment
+      FROM paid_promotions pp
+      JOIN events e ON e.id = pp.event_id
+      WHERE pp.organization_id = ?
+      ORDER BY pp.created_at DESC
+    `, [orgId]);
+    res.json(rows);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/orgs/:id/promotions/:eventId (Request paid promotion for an existing event)
+router.post('/:id/promotions/:eventId', authMiddleware, async (req, res, next) => {
+  try {
+    if (req.user.role !== 'organization') {
+      return res.status(403).json({ error: 'Only organization accounts can request promotions.' });
+    }
+
+    const orgId = req.params.id;
+    const eventId = req.params.eventId;
+    const { payment_reference } = req.body;
+    const [orgRows] = await pool.query(
+      'SELECT id, status FROM organizations WHERE id = ? AND owner_id = ?',
+      [orgId, req.user.id]
+    );
+    if (orgRows.length === 0 || orgRows[0].status !== 'verified') {
+      return res.status(403).json({ error: 'Verified organization owner required.' });
+    }
+
+    const [eventRows] = await pool.query(
+      'SELECT id, is_recruitment FROM events WHERE id = ? AND organization_id = ? AND status = ? AND start_at >= NOW()',
+      [eventId, orgId, 'published']
+    );
+    if (eventRows.length === 0) {
+      return res.status(404).json({ error: 'Upcoming published event not found.' });
+    }
+
+    await pool.query(`
+      INSERT INTO paid_promotions
+        (event_id, organization_id, purpose, package_name, price, status, payment_status, payment_reference, requested_by)
+      VALUES (?, ?, ?, 'Paket Promosi Event', 150000, 'pending', 'paid', ?, ?)
+      ON DUPLICATE KEY UPDATE
+        status = 'pending', payment_status = 'paid', payment_reference = VALUES(payment_reference),
+        requested_by = VALUES(requested_by), reviewed_by = NULL, reviewed_at = NULL
+    `, [eventId, orgId, eventRows[0].is_recruitment ? 'recruitment' : 'event', payment_reference ? payment_reference.trim().slice(0, 150) : null, req.user.id]);
+
+    res.status(201).json({ message: 'Permintaan promosi berbayar dikirim untuk review admin.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/orgs/:id/live-spots (Owner event and meeting spaces)
 router.get('/:id/live-spots', authMiddleware, async (req, res, next) => {
   try {

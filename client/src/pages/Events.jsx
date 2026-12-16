@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import api from '../api';
 import { CardSkeletonList } from '../components/LoadingSkeleton';
+import AiFeaturePanel from '../components/AiFeaturePanel';
 
 function formatEventDate(value, options) {
   return new Date(value).toLocaleString('id-ID', options);
@@ -42,6 +44,7 @@ function EventCard({ event }) {
 }
 
 export default function Events() {
+  const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -91,6 +94,16 @@ export default function Events() {
           <div><strong>{myApplications.length}</strong><span>Pendaftaran saya</span></div>
         </div>
       </section>
+
+      {user?.role === 'student' && (
+        <AiFeaturePanel
+          title="Rekomendasi event"
+          hint="Kating sarankan event mendatang berdasarkan agenda kampus yang tersedia."
+          buttonLabel="Lihat rekomendasi"
+          endpoint="/ai/recommendations"
+          payload={{}}
+        />
+      )}
 
       <div className="events-search-row">
         <label className="events-search">
