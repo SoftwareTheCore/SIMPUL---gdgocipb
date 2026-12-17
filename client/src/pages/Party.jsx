@@ -95,9 +95,11 @@ export default function Party() {
       />
 
       <section className="open-party-filters">
-        <label className="open-party-search">
+        <label className="open-party-search" htmlFor="party-search">
           <span aria-hidden="true">⌕</span>
           <input
+            id="party-search"
+            name="q"
             type="search"
             placeholder="Cari mata kuliah, topik, host, atau lokasi..."
             value={searchTerm}
@@ -135,12 +137,17 @@ export default function Party() {
         <div className="party-grid open-party-grid">
           {filteredGroups.map(g => {
             const percent = Math.min(100, (g.member_count / g.max_members) * 100);
+            const closeAt = g.registration_close_at ? new Date(g.registration_close_at) : null;
+            const isClosed = Boolean(g.is_closed) || (closeAt && closeAt.getTime() <= Date.now()) || g.status === 'closed';
+            const isFull = Boolean(g.is_full) || g.status === 'full' || Number(g.member_count) >= Number(g.max_members);
+            const statusLabel = isClosed ? 'CLOSED' : isFull ? 'FULL' : 'OPEN';
+            const statusTone = statusLabel === 'OPEN' ? 'verified' : 'pending';
             return (
               <article key={g.id} className="party-card open-party-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
                   <span className="tag-subject">{g.subject}</span>
-                  <span className={`status-badge status-${g.status === 'open' ? 'verified' : 'pending'}`}>
-                    {g.status.toUpperCase()}
+                  <span className={`status-badge status-${statusTone}`}>
+                    {statusLabel}
                   </span>
                 </div>
 
@@ -150,15 +157,16 @@ export default function Party() {
                 </p>
 
                 <div style={{ fontSize: '0.85rem', color: 'var(--text)', marginBottom: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                  <span>📍 <strong>{g.location_name}</strong></span>
-                  <span>🕒 {new Date(g.scheduled_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
-                  <span>👤 Host: {g.creator_name}</span>
+                  <span>Lokasi: <strong>{g.location_name}</strong></span>
+                  <span>Mulai: {new Date(g.scheduled_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+                  {closeAt && <span>Tutup: {closeAt.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>}
+                  <span>Host: {g.creator_name}</span>
                 </div>
 
                 {/* Member Progress Bar */}
                 <div style={{ marginBottom: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '0.25rem', color: 'var(--muted)' }}>
-                    <span>Members</span>
+                    <span>Anggota</span>
                     <span><strong>{g.member_count}</strong> / {g.max_members}</span>
                   </div>
                   <div className="progress-bar">
@@ -172,9 +180,13 @@ export default function Party() {
                   </Link>
                   {g.is_member ? (
                     <span style={{ display: 'flex', alignItems: 'center', padding: '0 0.75rem', color: 'var(--ok)', fontWeight: 600, fontSize: '0.85rem' }}>
-                      ✓ Joined
+                      Joined
                     </span>
-                  ) : g.status === 'full' ? (
+                  ) : isClosed ? (
+                    <button disabled className="btn-secondary" style={{ opacity: 0.6, fontSize: '0.85rem' }}>
+                      Closed
+                    </button>
+                  ) : isFull ? (
                     <button disabled className="btn-secondary" style={{ opacity: 0.6, fontSize: '0.85rem' }}>
                       Full
                     </button>
@@ -184,7 +196,7 @@ export default function Party() {
                       className="btn-primary"
                       style={{ fontSize: '0.85rem' }}
                     >
-                      Join (+5 pts)
+                      Gabung
                     </button>
                   )}
                 </div>

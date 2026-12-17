@@ -11,6 +11,7 @@ export default function NewGroup() {
     description: '',
     location_id: '',
     scheduled_at: '',
+    registration_close_at: '',
     max_members: 8
   });
   const [submitting, setSubmitting] = useState(false);
@@ -28,15 +29,31 @@ export default function NewGroup() {
       .catch(console.error)
       .finally(() => setLocationsLoading(false));
 
-    // Default scheduled time: now + 1 hour formatted for datetime-local
+    // Default scheduled time: now + 1 hour; close 30 min from now
     const d = new Date(Date.now() + 60 * 60 * 1000);
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    setFormData(prev => ({ ...prev, scheduled_at: d.toISOString().slice(0, 16) }));
+    const close = new Date(Date.now() + 30 * 60 * 1000);
+    close.setMinutes(close.getMinutes() - close.getTimezoneOffset());
+    setFormData(prev => ({ ...prev, scheduled_at: d.toISOString().slice(0, 16), registration_close_at: close.toISOString().slice(0, 16) }));
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const closeAt = new Date(formData.registration_close_at);
+    const startAt = new Date(formData.scheduled_at);
+    if (Number.isNaN(closeAt.getTime()) || Number.isNaN(startAt.getTime())) {
+      setError('Format waktu tidak valid.');
+      return;
+    }
+    if (closeAt.getTime() <= Date.now()) {
+      setError('Waktu penutupan harus di masa depan.');
+      return;
+    }
+    if (closeAt.getTime() > startAt.getTime()) {
+      setError('Waktu penutupan tidak boleh setelah waktu mulai.');
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -60,8 +77,10 @@ export default function NewGroup() {
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label>Group Title *</label>
+            <label htmlFor="new-group-title">Group Title *</label>
             <input
+              id="new-group-title"
+              name="title"
               required
               type="text"
               placeholder="e.g. Belajar Bareng Database Systems"
@@ -71,8 +90,10 @@ export default function NewGroup() {
           </div>
 
           <div className="form-group">
-            <label>Subject / Mata Kuliah *</label>
+            <label htmlFor="new-group-subject">Subject / Mata Kuliah *</label>
             <input
+              id="new-group-subject"
+              name="subject"
               required
               type="text"
               placeholder="e.g. Database Systems, Calculus, AI"
@@ -82,11 +103,13 @@ export default function NewGroup() {
           </div>
 
           <div className="form-group">
-            <label>Location (Campus Spot) *</label>
+            <label htmlFor="new-group-location">Location (Campus Spot) *</label>
             {locationsLoading ? (
               <span className="skeleton-line skeleton-copy" aria-label="Memuat lokasi kampus" style={{ height: '2.75rem', width: '100%' }} />
             ) : (
               <select
+                id="new-group-location"
+                name="location_id"
                 required
                 value={formData.location_id}
                 onChange={e => setFormData({ ...formData, location_id: e.target.value })}
@@ -109,8 +132,10 @@ export default function NewGroup() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Scheduled Date & Time *</label>
+              <label htmlFor="new-group-scheduled-at">Waktu mulai *</label>
               <input
+                id="new-group-scheduled-at"
+                name="scheduled_at"
                 required
                 type="datetime-local"
                 value={formData.scheduled_at}
@@ -119,20 +144,38 @@ export default function NewGroup() {
             </div>
 
             <div className="form-group">
-              <label>Max Members (2 - 20)</label>
+              <label htmlFor="new-group-registration-close-at">Waktu penutupan pendaftaran *</label>
               <input
-                type="number"
-                min={2}
-                max={20}
-                value={formData.max_members}
-                onChange={e => setFormData({ ...formData, max_members: e.target.value })}
+                id="new-group-registration-close-at"
+                name="registration_close_at"
+                required
+                type="datetime-local"
+                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                max={formData.scheduled_at || undefined}
+                value={formData.registration_close_at}
+                onChange={e => setFormData({ ...formData, registration_close_at: e.target.value })}
               />
             </div>
           </div>
 
           <div className="form-group">
-            <label>Description & Goals (Optional)</label>
+            <label htmlFor="new-group-max-members">Maks. anggota (2 - 20)</label>
+            <input
+              id="new-group-max-members"
+              name="max_members"
+              type="number"
+              min={2}
+              max={20}
+              value={formData.max_members}
+              onChange={e => setFormData({ ...formData, max_members: e.target.value })}
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="new-group-description">Description & Goals (Optional)</label>
             <textarea
+              id="new-group-description"
+              name="description"
               rows={3}
               placeholder="Topik spesifik yang akan dibahas..."
               value={formData.description}

@@ -3,6 +3,7 @@ const pool = require('../db');
 const authMiddleware = require('../middleware/auth');
 const { awardPoints } = require('../services/points');
 const { publish } = require('../services/realtime');
+const { awardMonthlyPoints } = require('../services/monthlyLeaderboard');
 
 const router = express.Router();
 
@@ -305,7 +306,21 @@ router.post('/:id/messages', authMiddleware, async (req, res, next) => {
        VALUES (?, ?, ?, ?, FALSE)`,
       [communityId, userId, trimmedContent, Boolean(isBroadcast)]
     );
-    const pointsResult = await awardPoints(conn, userId, 'send_message');
+    const monthly = await awardMonthlyPoints(conn, {
+      userId,
+      userRole: req.user.role,
+      actionType: 'community_activity',
+      sourceType: 'community_message',
+      sourceId: userMsgResult.insertId
+    });
+
+    let pointsResult = { awarded: 0, capped: Boolean(monthly.capped), total: 0 };
+    if (monthly.awarded > 0) {
+      pointsResult = await awardPoints(conn, userId, 'send_message');
+    } else {
+      const [[userRow]] = await conn.query('SELECT total_points FROM users WHERE id = ?', [userId]);
+      pointsResult = { awarded: 0, capped: Boolean(monthly.capped), total: userRow ? userRow.total_points : 0 };
+    }
 
     await conn.commit();
     committed = true;

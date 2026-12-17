@@ -149,18 +149,20 @@ export default function Profile() {
 
       {editing && (
         <form className="profile-panel profile-edit-form" onSubmit={handleSaveProfile}>
-          <label>
+          <label htmlFor="profile-name">
             <span>Nama tampilan</span>
             <input
+              id="profile-name"
+              name="name"
               required
               maxLength={100}
               value={nameDraft}
               onChange={(event) => setNameDraft(event.target.value)}
             />
           </label>
-          <label>
+          <label htmlFor="profile-avatar">
             <span>Foto profil</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} />
+            <input id="profile-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} />
             <small>JPG, PNG, atau WebP; maksimal 5 MB. Foto akan diperkecil otomatis.</small>
           </label>
           {avatarDraft && (
@@ -210,6 +212,34 @@ export default function Profile() {
                         </span>
                       </div>
                       <p>{badge.description}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="profile-panel profile-badges-panel">
+            <div className="profile-section-heading">
+              <div>
+                <span className="eyebrow">Pencapaian bulanan</span>
+                <h2>Badge Leaderboard Bulanan</h2>
+              </div>
+              <span className="study-room-pill">{(extra.monthlyAwards || []).length} badge</span>
+            </div>
+            {(extra.monthlyAwards || []).length === 0 ? (
+              <p className="empty-state compact-empty">Belum ada badge bulanan. Masuk top 3 leaderboard bulanan (min. 10 poin) untuk mendapat badge permanen.</p>
+            ) : (
+              <div className="profile-badge-grid">
+                {(extra.monthlyAwards || []).map((award) => (
+                  <article className="profile-badge-card" key={`${award.period_ym}-${award.rank_no}`}>
+                    <span className="profile-badge-icon approved" aria-hidden="true">★</span>
+                    <div>
+                      <div className="profile-badge-title">
+                        <strong>Juara {award.rank_no} — {award.period_ym}</strong>
+                        <span className="status-badge status-verified">PERMANEN</span>
+                      </div>
+                      <p>{award.points} poin. Hadiah: {award.prize_note || 'Ditentukan nanti'}</p>
                     </div>
                   </article>
                 ))}

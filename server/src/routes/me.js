@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db');
 const authMiddleware = require('../middleware/auth');
+const { getUserMonthlyAwards } = require('../services/monthlyLeaderboard');
 
 const router = express.Router();
 
@@ -68,10 +69,19 @@ router.get('/me', authMiddleware, async (req, res, next) => {
       };
     });
 
+    let monthlyAwards = [];
+    try {
+      monthlyAwards = await getUserMonthlyAwards(pool, userId);
+    } catch (err) {
+      // table may not exist before migration
+      console.error('monthly awards unavailable:', err.message);
+    }
+
     res.json({
       user,
       rank: user.rank,
       badges: badgeRows,
+      monthlyAwards,
       ownedOrgs: orgRows,
       todayCaps
     });
@@ -155,9 +165,17 @@ router.get('/users/:id', authMiddleware, async (req, res, next) => {
       [targetId]
     );
 
+    let monthlyAwards = [];
+    try {
+      monthlyAwards = await getUserMonthlyAwards(pool, targetId);
+    } catch (err) {
+      console.error('monthly awards unavailable:', err.message);
+    }
+
     res.json({
       user: publicUser,
-      badges: badgeRows
+      badges: badgeRows,
+      monthlyAwards
     });
   } catch (err) {
     next(err);

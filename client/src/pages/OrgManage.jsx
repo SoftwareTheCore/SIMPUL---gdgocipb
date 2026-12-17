@@ -28,6 +28,7 @@ export default function OrgManage() {
     description: '',
     location_id: '',
     start_at: '',
+    registration_close_at: '',
     end_at: '',
     capacity: '',
     is_recruitment: false,
@@ -64,7 +65,9 @@ export default function OrgManage() {
       // Default event start: now + 3 days
       const d = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      setEventForm(prev => ({ ...prev, start_at: d.toISOString().slice(0, 16) }));
+      const close = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+      close.setMinutes(close.getMinutes() - close.getTimezoneOffset());
+      setEventForm(prev => ({ ...prev, start_at: d.toISOString().slice(0, 16), registration_close_at: close.toISOString().slice(0, 16) }));
     } catch (err) {
       console.error('Failed to load organization settings:', err);
       setLoadError(err.response?.data?.error || 'Data organisasi tidak dapat dimuat.');
@@ -137,6 +140,12 @@ export default function OrgManage() {
       showToast('Cannot publish event: Organization is not verified yet.');
       return;
     }
+    const closeAt = new Date(eventForm.registration_close_at);
+    const startAt = new Date(eventForm.start_at);
+    if (Number.isNaN(closeAt.getTime()) || Number.isNaN(startAt.getTime()) || closeAt.getTime() <= Date.now() || closeAt.getTime() > startAt.getTime()) {
+      showToast('Waktu penutupan harus di masa depan dan tidak melewati waktu mulai.');
+      return;
+    }
 
     setEventSubmitting(true);
     try {
@@ -146,6 +155,7 @@ export default function OrgManage() {
         description: eventForm.description,
         location_id: eventForm.location_id,
         start_at: eventForm.start_at,
+        registration_close_at: eventForm.registration_close_at,
         end_at: eventForm.end_at || null,
         capacity: eventForm.capacity ? parseInt(eventForm.capacity, 10) : null,
         is_recruitment: eventForm.is_recruitment,
@@ -153,7 +163,7 @@ export default function OrgManage() {
         payment_reference: eventForm.payment_reference || null
       });
       showToast('Event published successfully!');
-      setEventForm({ title: '', description: '', location_id: locations[0]?.id || '', start_at: '', end_at: '', capacity: '', is_recruitment: false, promote: false, payment_reference: '' });
+      setEventForm({ title: '', description: '', location_id: locations[0]?.id || '', start_at: '', registration_close_at: '', end_at: '', capacity: '', is_recruitment: false, promote: false, payment_reference: '' });
       navigate(`/orgs/${id}/events`);
     } catch (err) {
       showToast(err.response?.data?.error || 'Failed to publish event');
@@ -278,8 +288,10 @@ export default function OrgManage() {
           ) : (
           <form onSubmit={handleCreateEvent} className="auth-form org-event-form">
             <div className="form-group">
-              <label>Nama event *</label>
+              <label htmlFor="org-event-title">Nama event *</label>
               <input
+                id="org-event-title"
+                name="title"
                 required
                 type="text"
                 placeholder="Contoh: AI Hackathon 2026"
@@ -289,8 +301,10 @@ export default function OrgManage() {
             </div>
 
             <div className="form-group">
-              <label>Lokasi acara</label>
+              <label htmlFor="org-event-location">Lokasi acara</label>
               <select
+                id="org-event-location"
+                name="location_id"
                 value={eventForm.location_id}
                 onChange={(e) => setEventForm({ ...eventForm, location_id: e.target.value })}
               >
@@ -302,8 +316,10 @@ export default function OrgManage() {
 
             <div className="form-row">
               <div className="form-group">
-                <label>Waktu mulai *</label>
+                <label htmlFor="org-event-start-at">Waktu mulai *</label>
                 <input
+                  id="org-event-start-at"
+                  name="start_at"
                   required
                   type="datetime-local"
                   value={eventForm.start_at}
@@ -311,8 +327,25 @@ export default function OrgManage() {
                 />
               </div>
               <div className="form-group">
-                <label>Kapasitas peserta</label>
+                <label htmlFor="org-event-registration-close-at">Waktu penutupan pendaftaran *</label>
                 <input
+                  id="org-event-registration-close-at"
+                  name="registration_close_at"
+                  required
+                  type="datetime-local"
+                  max={eventForm.start_at || undefined}
+                  value={eventForm.registration_close_at}
+                  onChange={(e) => setEventForm({ ...eventForm, registration_close_at: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="org-event-capacity">Kapasitas peserta</label>
+                <input
+                  id="org-event-capacity"
+                  name="capacity"
                   type="number"
                   min="1"
                   placeholder="Contoh: 50"
@@ -323,16 +356,20 @@ export default function OrgManage() {
             </div>
 
             <div className="form-row">
-              <label className="org-promotion-option">
+              <label className="org-promotion-option" htmlFor="org-event-is-recruitment">
                 <input
+                  id="org-event-is-recruitment"
+                  name="is_recruitment"
                   type="checkbox"
                   checked={eventForm.is_recruitment}
                   onChange={(e) => setEventForm({ ...eventForm, is_recruitment: e.target.checked })}
                 />
                 <span>Event recruitment anggota</span>
               </label>
-              <label className="org-promotion-option">
+              <label className="org-promotion-option" htmlFor="org-event-promote">
                 <input
+                  id="org-event-promote"
+                  name="promote"
                   type="checkbox"
                   checked={eventForm.promote}
                   onChange={(e) => setEventForm({ ...eventForm, promote: e.target.checked })}
@@ -343,8 +380,10 @@ export default function OrgManage() {
 
             {eventForm.promote && (
               <div className="form-group">
-                <label>Referensi pembayaran</label>
+                <label htmlFor="org-event-payment-reference">Referensi pembayaran</label>
                 <input
+                  id="org-event-payment-reference"
+                  name="payment_reference"
                   type="text"
                   required
                   placeholder="Nomor transfer atau ID pembayaran"
@@ -355,8 +394,10 @@ export default function OrgManage() {
             )}
 
             <div className="form-group">
-              <label>Deskripsi & agenda</label>
+              <label htmlFor="org-event-description">Deskripsi & agenda</label>
               <textarea
+                id="org-event-description"
+                name="description"
                 rows={3}
                 placeholder="Detail susunan acara dan prasyarat peserta..."
                 value={eventForm.description}
@@ -394,8 +435,10 @@ export default function OrgManage() {
             </div>
             <form onSubmit={handleUpdateOrg} className="auth-form org-settings-form">
           <div className="form-group">
-            <label>Deskripsi organisasi</label>
+            <label htmlFor="org-description">Deskripsi organisasi</label>
             <textarea
+              id="org-description"
+              name="description"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}

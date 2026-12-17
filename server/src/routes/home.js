@@ -79,18 +79,48 @@ router.get('/', authMiddleware, async (req, res, next) => {
 
     // 3. Recommended groups (up to 3 upcoming joinable groups)
     const [groups] = await pool.query(
-      `SELECT g.id, g.title, g.subject, g.scheduled_at, g.max_members,
-              l.name AS location_name,
-              COUNT(m.user_id) AS members,
-              MAX(CASE WHEN m.user_id = ? THEN 1 ELSE 0 END) AS is_joined
-       FROM study_groups g
-       JOIN locations l ON l.id = g.location_id
-       LEFT JOIN study_group_members m ON m.group_id = g.id
-       WHERE g.status IN ('open', 'full') AND g.scheduled_at >= NOW()
-       GROUP BY g.id
-       ORDER BY g.scheduled_at ASC
+      `SELECT * FROM (
+         SELECT g.id, g.title, g.subject, g.scheduled_at, g.registration_close_at, g.max_members, g.status, g.status_changed_at,
+                l.name AS location_name,
+                COALESCE(mc.members, 0) AS members,
+                COALESCE(mc.is_joined, 0) AS is_joined,
+                CASE
+                  WHEN g.status_changed_at IS NOT NULL AND g.status IN ('full','closed')
+                    THEN LEAST(g.registration_close_at, g.status_changed_at)
+                  ELSE g.registration_close_at
+                END AS close_at
+         FROM study_groups g
+         JOIN locations l ON l.id = g.location_id
+         LEFT JOIN (
+           SELECT group_id,
+                  COUNT(*) AS members,
+                  MAX(CASE WHEN user_id = ? THEN 1 ELSE 0 END) AS is_joined
+           FROM study_group_members
+           GROUP BY group_id
+         ) mc ON mc.group_id = g.id
+         WHERE NOT (
+           (
+             DATE_ADD(g.registration_close_at, INTERVAL 1 HOUR) <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+             OR (g.status_changed_at IS NOT NULL AND g.status IN ('full','closed') AND DATE_ADD(g.status_changed_at, INTERVAL 1 HOUR) <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'))
+           )
+           AND g.creator_id <> ?
+           AND NOT EXISTS (SELECT 1 FROM study_group_members mm WHERE mm.group_id = g.id AND mm.user_id = ?)
+         )
+       ) t
+       ORDER BY
+         CASE
+           WHEN t.status = 'open'
+            AND t.registration_close_at > CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+            AND (
+              t.registration_close_at <= DATE_ADD(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'), INTERVAL 24 HOUR)
+              OR (t.max_members - t.members) <= 2
+            )
+           THEN 0 ELSE 1
+         END ASC,
+         t.close_at ASC,
+         t.scheduled_at ASC
        LIMIT 3`,
-      [userId]
+      [userId, userId, userId, userId]
     );
 
     const recommendedGroups = groups.map(g => ({
@@ -98,6 +128,8 @@ router.get('/', authMiddleware, async (req, res, next) => {
       title: g.title,
       subject: g.subject,
       scheduled_at: g.scheduled_at,
+      registration_close_at: g.registration_close_at,
+      status: g.status,
       members: Number(g.members),
       max_members: g.max_members,
       location_name: g.location_name,
@@ -106,25 +138,44 @@ router.get('/', authMiddleware, async (req, res, next) => {
 
     // 4. Upcoming events (next 3)
     const [events] = await pool.query(
-      `SELECT e.id, e.title, e.start_at, e.is_recruitment, e.view_count,
+      `SELECT e.id, e.title, e.start_at, e.registration_close_at, e.capacity, e.status_changed_at, e.is_recruitment, e.view_count,
               o.name AS org_name, ea.status AS myStatus,
               pp.status AS promotion_status, pp.payment_status,
               COUNT(DISTINCT all_ea.id) AS application_count,
+              COUNT(DISTINCT CASE WHEN all_ea.status = 'accepted' THEN all_ea.id END) AS accepted_count,
               (e.view_count + COUNT(DISTINCT all_ea.id) * 3) AS hot_score
        FROM events e
        JOIN organizations o ON o.id = e.organization_id
        LEFT JOIN event_applications ea ON ea.event_id = e.id AND ea.user_id = ?
        LEFT JOIN event_applications all_ea ON all_ea.event_id = e.id
        LEFT JOIN paid_promotions pp ON pp.event_id = e.id
-       WHERE e.status = 'published' AND e.start_at >= NOW()
-       GROUP BY e.id, e.title, e.start_at, e.is_recruitment, e.view_count,
+       WHERE e.status = 'published'
+         AND NOT (
+           (
+             DATE_ADD(e.registration_close_at, INTERVAL 1 HOUR) <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+             OR (e.status_changed_at IS NOT NULL AND DATE_ADD(e.status_changed_at, INTERVAL 1 HOUR) <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'))
+           )
+           AND o.owner_id <> ?
+           AND (ea.id IS NULL OR ea.status NOT IN ('pending', 'accepted'))
+         )
+       GROUP BY e.id, e.title, e.start_at, e.registration_close_at, e.capacity, e.status_changed_at, e.is_recruitment, e.view_count,
                 o.name, ea.status, pp.status, pp.payment_status
        ORDER BY
          CASE WHEN pp.status = 'approved' AND pp.payment_status = 'paid' THEN 0 ELSE 1 END,
+         CASE
+           WHEN e.registration_close_at > CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+            AND (e.capacity IS NULL OR COUNT(DISTINCT CASE WHEN all_ea.status = 'accepted' THEN all_ea.id END) < e.capacity)
+            AND (
+              e.registration_close_at <= DATE_ADD(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'), INTERVAL 24 HOUR)
+              OR (e.capacity IS NOT NULL AND (e.capacity - COUNT(DISTINCT CASE WHEN all_ea.status = 'accepted' THEN all_ea.id END)) <= 2)
+            )
+           THEN 0 ELSE 1
+         END ASC,
+         e.registration_close_at ASC,
          hot_score DESC,
          e.start_at ASC
        LIMIT 3`,
-      [userId]
+      [userId, userId]
     );
 
     // 5. My communities (joined communities with latest message preview)
@@ -194,12 +245,17 @@ router.get('/', authMiddleware, async (req, res, next) => {
         title: e.title,
         org_name: e.org_name,
         start_at: e.start_at,
+        registration_close_at: e.registration_close_at,
+        capacity: e.capacity,
+        accepted_count: Number(e.accepted_count),
         myStatus: e.myStatus || null,
         is_recruitment: Boolean(e.is_recruitment),
         view_count: Number(e.view_count),
         application_count: Number(e.application_count),
         hot_score: Number(e.hot_score),
-        is_promoted: e.promotion_status === 'approved' && e.payment_status === 'paid'
+        is_promoted: e.promotion_status === 'approved' && e.payment_status === 'paid',
+        is_full: e.capacity != null && Number(e.accepted_count) >= Number(e.capacity),
+        is_closed: new Date(e.registration_close_at).getTime() <= Date.now()
       })),
       myCommunities,
       top3,

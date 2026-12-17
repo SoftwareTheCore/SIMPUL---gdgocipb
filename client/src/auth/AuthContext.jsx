@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('kolaborin_token'));
-  const [extra, setExtra] = useState({ rank: 0, badges: [], ownedOrgs: [], todayCaps: {} });
+  const [extra, setExtra] = useState({ rank: 0, badges: [], monthlyAwards: [], ownedOrgs: [], todayCaps: {} });
   const [loading, setLoading] = useState(true);
 
   const fetchCurrentUser = async () => {
@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
       setExtra({
         rank: res.data.rank,
         badges: res.data.badges || [],
+        monthlyAwards: res.data.monthlyAwards || [],
         ownedOrgs: res.data.ownedOrgs || [],
         todayCaps: res.data.todayCaps || {}
       });
@@ -50,7 +51,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('kolaborin_token');
     setToken(null);
     setUser(null);
-    setExtra({ rank: 0, badges: [], ownedOrgs: [], todayCaps: {} });
+    setExtra({ rank: 0, badges: [], monthlyAwards: [], ownedOrgs: [], todayCaps: {} });
   };
 
   const refreshProfile = () => {

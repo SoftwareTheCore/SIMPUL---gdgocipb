@@ -15,29 +15,34 @@ function EventCard({ event }) {
     : event.my_status === 'rejected'
       ? 'rejected'
       : 'pending';
+  const closeAt = event.registration_close_at ? new Date(event.registration_close_at) : null;
+  const isClosed = Boolean(event.is_closed) || (closeAt && closeAt.getTime() <= Date.now()) || event.status === 'cancelled';
+  const isFull = Boolean(event.is_full) || (event.capacity != null && Number(event.accepted_count) >= Number(event.capacity));
+  const publicLabel = isClosed ? 'CLOSED' : isFull ? 'FULL' : 'DIPUBLIKASIKAN';
 
   return (
     <article className="event-card">
       <div className="event-card-meta">
         <span className="event-org">
           {event.org_name}
-          {event.org_status === 'verified' && <span title="Organisasi terverifikasi">✓</span>}
+          {event.org_status === 'verified' && <span title="Organisasi terverifikasi">?</span>}
         </span>
-        <span className={`status-badge status-${event.my_status ? statusClass : 'verified'}`}>
-          {event.my_status ? event.my_status.toUpperCase() : 'DIPUBLIKASIKAN'}
+        <span className={`status-badge status-${event.my_status ? statusClass : (publicLabel === 'DIPUBLIKASIKAN' ? 'verified' : 'pending')}`}>
+          {event.my_status ? event.my_status.toUpperCase() : publicLabel}
         </span>
       </div>
       <h3>{event.title}</h3>
       <p className="event-description">{event.description || 'Informasi acara belum tersedia.'}</p>
       <div className="event-details">
-        <span>📅 {formatEventDate(event.start_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-        <span>📍 {event.location_name || 'Lokasi kampus akan diumumkan'}</span>
+        <span>Mulai: {formatEventDate(event.start_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+        {closeAt && <span>Tutup pendaftaran: {formatEventDate(event.registration_close_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>}
+        <span>Lokasi: {event.location_name || 'Lokasi kampus akan diumumkan'}</span>
         {event.capacity && (
-          <span>👥 {event.accepted_count} / {event.capacity} peserta diterima</span>
+          <span>Kursi: {event.accepted_count} / {event.capacity} peserta diterima</span>
         )}
       </div>
       <Link to={`/events/${event.id}`} className="btn-secondary event-card-link">
-        {event.my_status ? 'Lihat status pendaftaran' : 'Lihat detail & daftar'} <span aria-hidden="true">→</span>
+        {event.my_status ? 'Lihat status pendaftaran' : 'Lihat detail & daftar'} <span aria-hidden="true">?</span>
       </Link>
     </article>
   );
@@ -106,9 +111,11 @@ export default function Events() {
       )}
 
       <div className="events-search-row">
-        <label className="events-search">
+        <label className="events-search" htmlFor="events-search">
           <span aria-hidden="true">⌕</span>
           <input
+            id="events-search"
+            name="q"
             type="search"
             placeholder="Cari nama event, penyelenggara, atau lokasi..."
             value={searchTerm}

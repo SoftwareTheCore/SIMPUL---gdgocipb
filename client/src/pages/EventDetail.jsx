@@ -168,20 +168,17 @@ export default function EventDetail() {
         </p>
 
         <div style={{ marginTop: '1.25rem', display: 'flex', flexWrap: 'wrap', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text)' }}>
-          <span>
-            📍 <strong>{event.location_name || 'Campus Venue'}</strong>
-            {event.location_id && (
-              <Link to={`/map?place=${event.location_id}`} style={{ marginLeft: '0.4rem', color: 'var(--primary)', fontSize: '0.8rem' }}>
-                (View on Map ↗)
-              </Link>
-            )}
+                    <span>
+            <strong>Mulai:</strong> {new Date(event.start_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
           </span>
-          <span>
-            🕒 <strong>Start:</strong> {new Date(event.start_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
-          </span>
+          {event.registration_close_at && (
+            <span>
+              <strong>Tutup pendaftaran:</strong> {new Date(event.registration_close_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+            </span>
+          )}
           {event.capacity && (
             <span>
-              👥 <strong>Seats:</strong> {acceptedCount} / {event.capacity} accepted
+              <strong>Kursi:</strong> {acceptedCount} / {event.capacity} diterima
             </span>
           )}
         </div>
@@ -321,27 +318,42 @@ export default function EventDetail() {
               )}
             </div>
           ) : (
-            <form onSubmit={handleApply} style={{ marginTop: '1rem' }}>
-              <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-                <label>Note to Organizer (Optional)</label>
-                <textarea
-                  rows={2}
-                  placeholder="Tell the organizer why you'd like to attend..."
-                  value={applyMessage}
-                  onChange={(e) => setApplyMessage(e.target.value)}
-                  style={{
-                    padding: '0.65rem',
-                    borderRadius: 'var(--radius-btn)',
-                    border: '1px solid var(--border)',
-                    background: 'var(--bg)',
-                    color: 'var(--text)'
-                  }}
-                />
-              </div>
-              <button type="submit" disabled={submitting} className="btn-primary">
-                {submitting ? 'Submitting...' : 'Apply for Event'}
-              </button>
-            </form>
+            (() => {
+              const closeAt = event.registration_close_at ? new Date(event.registration_close_at) : null;
+              const isClosed = Boolean(event.is_closed) || (closeAt && closeAt.getTime() <= Date.now()) || event.status === 'cancelled';
+              const isFull = Boolean(event.is_full) || (event.capacity != null && Number(acceptedCount) >= Number(event.capacity));
+              if (isClosed) {
+                return <p style={{ marginTop: '0.75rem', color: 'var(--muted)' }}>Pendaftaran event sudah ditutup.</p>;
+              }
+              if (isFull) {
+                return <p style={{ marginTop: '0.75rem', color: 'var(--muted)' }}>Kapasitas event sudah penuh.</p>;
+              }
+              return (
+                <form onSubmit={handleApply} style={{ marginTop: '1rem' }}>
+                  <div className="form-group" style={{ marginBottom: '0.75rem' }}>
+                    <label htmlFor="event-apply-message">Note to Organizer (Optional)</label>
+                    <textarea
+                      id="event-apply-message"
+                      name="message"
+                      rows={2}
+                      placeholder="Tell the organizer why you'd like to attend..."
+                      value={applyMessage}
+                      onChange={(e) => setApplyMessage(e.target.value)}
+                      style={{
+                        padding: '0.65rem',
+                        borderRadius: 'var(--radius-btn)',
+                        border: '1px solid var(--border)',
+                        background: 'var(--bg)',
+                        color: 'var(--text)'
+                      }}
+                    />
+                  </div>
+                  <button type="submit" disabled={submitting} className="btn-primary">
+                    {submitting ? 'Submitting...' : 'Apply for Event'}
+                  </button>
+                </form>
+              );
+            })()
           )}
             </>
           )}

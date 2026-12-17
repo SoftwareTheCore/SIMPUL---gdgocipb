@@ -4,49 +4,109 @@ const pool = require('../db');
 const authMiddleware = require('../middleware/auth');
 const { awardPoints } = require('../services/points');
 const { checkBadgeEligibility } = require('../services/badges');
+const { awardMonthlyPoints } = require('../services/monthlyLeaderboard');
 
 const router = express.Router();
+
+function toJakartaDateTime(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  }).formatToParts(d);
+  const m = {};
+  for (const p of parts) m[p.type] = p.value;
+  return `${m.year}-${m.month}-${m.day} ${m.hour === '24' ? '00' : m.hour}:${m.minute}:${m.second}`;
+}
+
+function partyHiddenForNonMemberSql(alias = 'g') {
+  return `(
+    DATE_ADD(${alias}.registration_close_at, INTERVAL 1 HOUR) <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+    OR (
+      ${alias}.status_changed_at IS NOT NULL
+      AND ${alias}.status IN ('full', 'closed')
+      AND DATE_ADD(${alias}.status_changed_at, INTERVAL 1 HOUR) <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+    )
+  )`;
+}
+
+function partyCloseAtSql(alias = 'g') {
+  return `CASE
+    WHEN ${alias}.status_changed_at IS NOT NULL AND ${alias}.status IN ('full', 'closed')
+      THEN LEAST(${alias}.registration_close_at, ${alias}.status_changed_at)
+    ELSE ${alias}.registration_close_at
+  END`;
+}
 
 // GET /api/groups (Browse/filter groups)
 router.get('/', authMiddleware, async (req, res, next) => {
   try {
     const userId = req.user.id;
     const { subject, location } = req.query;
+    const hiddenSql = partyHiddenForNonMemberSql('g');
+    const closeAtSql = partyCloseAtSql('g');
 
-    let query = `
-      SELECT g.id, g.creator_id, g.title, g.subject, g.description,
-             g.location_id, g.scheduled_at, g.max_members, g.status, g.created_at,
-             l.name AS location_name, l.address AS location_address,
-             u.name AS creator_name,
-             COUNT(m.user_id) AS member_count,
-             MAX(CASE WHEN m.user_id = ? THEN 1 ELSE 0 END) AS is_member
-      FROM study_groups g
-      JOIN locations l ON l.id = g.location_id
-      JOIN users u ON u.id = g.creator_id
-      LEFT JOIN study_group_members m ON m.group_id = g.id
-      WHERE g.status IN ('open', 'full')
-        AND g.scheduled_at >= NOW()
-    `;
-
-    const params = [userId];
+    let where = `WHERE NOT (${hiddenSql} AND g.creator_id <> ? AND NOT EXISTS (
+        SELECT 1 FROM study_group_members mm WHERE mm.group_id = g.id AND mm.user_id = ?
+      ))`;
+    const params = [userId, userId, userId, userId];
 
     if (subject) {
-      query += ' AND g.subject = ?';
+      where += ' AND g.subject = ?';
       params.push(subject);
     }
     if (location) {
-      query += ' AND g.location_id = ?';
+      where += ' AND g.location_id = ?';
       params.push(location);
     }
 
-    query += ' GROUP BY g.id ORDER BY g.scheduled_at ASC LIMIT 50';
+    const query = `
+      SELECT * FROM (
+        SELECT g.id, g.creator_id, g.title, g.subject, g.description,
+               g.location_id, g.scheduled_at, g.registration_close_at, g.max_members,
+               g.status, g.status_changed_at, g.created_at,
+               l.name AS location_name, l.address AS location_address,
+               u.name AS creator_name,
+               COALESCE(mc.member_count, 0) AS member_count,
+               COALESCE(mc.is_member, 0) AS is_member,
+               ${closeAtSql} AS close_at
+        FROM study_groups g
+        JOIN locations l ON l.id = g.location_id
+        JOIN users u ON u.id = g.creator_id
+        LEFT JOIN (
+          SELECT group_id,
+                 COUNT(*) AS member_count,
+                 MAX(CASE WHEN user_id = ? THEN 1 ELSE 0 END) AS is_member
+          FROM study_group_members
+          GROUP BY group_id
+        ) mc ON mc.group_id = g.id
+        ${where}
+      ) t
+      ORDER BY
+        CASE
+          WHEN t.status = 'open'
+           AND t.registration_close_at > CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00')
+           AND (
+             t.registration_close_at <= DATE_ADD(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'), INTERVAL 24 HOUR)
+             OR (t.max_members - t.member_count) <= 2
+           )
+          THEN 0 ELSE 1
+        END ASC,
+        t.close_at ASC,
+        t.scheduled_at ASC
+      LIMIT 50
+    `;
 
     const [rows] = await pool.query(query, params);
 
     res.json(rows.map(r => ({
       ...r,
       member_count: Number(r.member_count),
-      is_member: Boolean(r.is_member)
+      is_member: Boolean(r.is_member),
+      is_full: Number(r.member_count) >= Number(r.max_members),
+      is_closed: new Date(r.registration_close_at).getTime() <= Date.now() || r.status === 'closed'
     })));
   } catch (err) {
     next(err);
@@ -58,24 +118,41 @@ router.post('/', authMiddleware, async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
     if (req.user.role !== 'student') {
-      await conn.rollback();
       return res.status(403).json({ error: 'Only students can create study groups.' });
     }
-    await conn.beginTransaction();
     const creatorId = req.user.id;
-    const { title, subject, description, location_id, scheduled_at, max_members = 8 } = req.body;
+    const { title, subject, description, location_id, scheduled_at, registration_close_at, max_members = 8 } = req.body;
 
-    if (!title || !subject || !location_id || !scheduled_at) {
-      await conn.rollback();
-      return res.status(400).json({ error: 'Title, subject, location, and scheduled time are required.' });
+    if (!title || !subject || !location_id || !scheduled_at || !registration_close_at) {
+      return res.status(400).json({ error: 'Title, subject, location, waktu mulai, dan waktu penutupan wajib diisi.' });
+    }
+
+    const closeAt = new Date(registration_close_at);
+    const startAt = new Date(scheduled_at);
+    if (Number.isNaN(closeAt.getTime()) || Number.isNaN(startAt.getTime())) {
+      return res.status(400).json({ error: 'Format waktu tidak valid.' });
+    }
+    if (closeAt.getTime() <= Date.now()) {
+      return res.status(400).json({ error: 'Waktu penutupan harus di masa depan.' });
+    }
+    if (closeAt.getTime() > startAt.getTime()) {
+      return res.status(400).json({ error: 'Waktu penutupan tidak boleh setelah waktu mulai.' });
+    }
+
+    const scheduledAtDb = toJakartaDateTime(scheduled_at);
+    const registrationCloseAtDb = toJakartaDateTime(registration_close_at);
+    if (!scheduledAtDb || !registrationCloseAtDb) {
+      return res.status(400).json({ error: 'Format waktu tidak valid.' });
     }
 
     const membersLimit = Math.max(2, Math.min(20, parseInt(max_members, 10) || 8));
 
+    await conn.beginTransaction();
     const [result] = await conn.query(
-      `INSERT INTO study_groups (creator_id, title, subject, description, location_id, scheduled_at, max_members, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'open')`,
-      [creatorId, title.trim(), subject.trim(), description ? description.trim() : null, location_id, scheduled_at, membersLimit]
+      `INSERT INTO study_groups
+       (creator_id, title, subject, description, location_id, scheduled_at, registration_close_at, max_members, status, status_changed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', NULL)`,
+      [creatorId, title.trim(), subject.trim(), description ? description.trim() : null, location_id, scheduledAtDb, registrationCloseAtDb, membersLimit]
     );
 
     const groupId = result.insertId;
@@ -89,6 +166,14 @@ router.post('/', authMiddleware, async (req, res, next) => {
       'INSERT INTO study_group_membership_history (group_id, user_id) VALUES (?, ?)',
       [groupId, creatorId]
     );
+
+    await awardMonthlyPoints(conn, {
+      userId: creatorId,
+      userRole: req.user.role,
+      actionType: 'create_party',
+      sourceType: 'group',
+      sourceId: groupId
+    });
 
     await conn.commit();
     res.status(201).json({ id: groupId, message: 'Study group created successfully.' });
@@ -105,14 +190,16 @@ router.get('/:id', authMiddleware, async (req, res, next) => {
   try {
     const groupId = req.params.id;
     const userId = req.user.id;
+    const hiddenSql = partyHiddenForNonMemberSql('g');
 
     const [groupRows] = await pool.query(
       `SELECT g.id, g.creator_id, g.title, g.subject, g.description,
-              g.location_id, g.scheduled_at, g.max_members, g.status, g.created_at,
+              g.location_id, g.scheduled_at, g.registration_close_at, g.max_members, g.status, g.status_changed_at, g.created_at,
               l.name AS location_name, l.address AS location_address,
               CAST(l.latitude AS DOUBLE) AS latitude,
               CAST(l.longitude AS DOUBLE) AS longitude,
-              u.name AS creator_name
+              u.name AS creator_name,
+              ${hiddenSql} AS is_hidden_for_non_member
        FROM study_groups g
        JOIN locations l ON l.id = g.location_id
        JOIN users u ON u.id = g.creator_id
@@ -140,12 +227,16 @@ router.get('/:id', authMiddleware, async (req, res, next) => {
     );
 
     const isMember = memberRows.some(m => m.user_id === userId);
+    const isCreator = group.creator_id === userId;
+    if (Boolean(group.is_hidden_for_non_member) && !isMember && !isCreator) {
+      return res.status(404).json({ error: 'Study group not found.' });
+    }
 
     res.json({
       group,
       members: memberRows,
       isMember,
-      isCreator: group.creator_id === userId
+      isCreator
     });
   } catch (err) {
     next(err);
@@ -285,7 +376,8 @@ router.post('/:id/join', authMiddleware, async (req, res, next) => {
 
     // 1. Lock group row
     const [groupRows] = await conn.query(
-      'SELECT id, max_members, status FROM study_groups WHERE id = ? FOR UPDATE',
+      `SELECT id, max_members, status, registration_close_at, status_changed_at
+       FROM study_groups WHERE id = ? FOR UPDATE`,
       [groupId]
     );
 
@@ -299,6 +391,10 @@ router.post('/:id/join', authMiddleware, async (req, res, next) => {
     if (group.status === 'closed') {
       await conn.rollback();
       return res.status(409).json({ error: 'This study group is closed.' });
+    }
+    if (new Date(group.registration_close_at).getTime() <= Date.now()) {
+      await conn.rollback();
+      return res.status(409).json({ error: 'Pendaftaran Open Party sudah ditutup.' });
     }
 
     // 2. Check if already member
@@ -316,9 +412,9 @@ router.post('/:id/join', authMiddleware, async (req, res, next) => {
       'SELECT COUNT(*) AS count FROM study_group_members WHERE group_id = ?',
       [groupId]
     );
-    const currentMembers = countRow.count;
+    const currentMembers = Number(countRow.count);
 
-    if (currentMembers >= group.max_members) {
+    if (currentMembers >= group.max_members || group.status === 'full') {
       await conn.rollback();
       return res.status(409).json({ error: 'Study group is full.' });
     }
@@ -335,11 +431,18 @@ router.post('/:id/join', authMiddleware, async (req, res, next) => {
 
     // 5. If full, update status
     if (currentMembers + 1 >= group.max_members) {
-      await conn.query("UPDATE study_groups SET status = 'full' WHERE id = ?", [groupId]);
+      await conn.query("UPDATE study_groups SET status = 'full', status_changed_at = CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00') WHERE id = ?", [groupId]);
     }
 
-    // 6. Award join points (FR-PTS-1)
-    const pointsResult = await awardPoints(conn, userId, 'join_group', { groupId });
+    // 6. Award join points (FR-PTS-1) - existing total_points
+    const pointsResult = await awardPoints(conn, userId, 'join_group', { groupId: Number(groupId) });
+    await awardMonthlyPoints(conn, {
+      userId,
+      userRole: req.user.role,
+      actionType: 'join_party',
+      sourceType: 'group',
+      sourceId: Number(groupId)
+    });
 
     await conn.commit();
     res.status(201).json({
@@ -392,18 +495,19 @@ router.delete('/:id/join', authMiddleware, async (req, res, next) => {
       [userId, groupId, userId]
     );
 
-    // Revert status to open only when the remaining count is below the limit
+    // Revert status to open only when the remaining count is below the limit and not past close
     if (groupRows[0].status === 'full') {
       const [[countRow]] = await conn.query(
         'SELECT COUNT(*) AS count FROM study_group_members WHERE group_id = ?',
         [groupId]
       );
-      const [[groupLimit]] = await conn.query(
-        'SELECT max_members FROM study_groups WHERE id = ?',
+      const [[groupInfo]] = await conn.query(
+        'SELECT max_members, registration_close_at FROM study_groups WHERE id = ?',
         [groupId]
       );
-      if (countRow.count < groupLimit.max_members) {
-        await conn.query("UPDATE study_groups SET status = 'open' WHERE id = ?", [groupId]);
+      const beforeClose = new Date(groupInfo.registration_close_at).getTime() > Date.now();
+      if (Number(countRow.count) < Number(groupInfo.max_members) && beforeClose) {
+        await conn.query("UPDATE study_groups SET status = 'open', status_changed_at = NULL WHERE id = ?", [groupId]);
       }
     }
 
@@ -426,7 +530,7 @@ router.delete('/:id/members/:userId', authMiddleware, async (req, res, next) => 
     const targetUserId = Number(req.params.userId);
 
     const [groupRows] = await conn.query(
-      'SELECT creator_id, max_members, status FROM study_groups WHERE id = ? FOR UPDATE',
+      'SELECT creator_id, max_members, status, registration_close_at FROM study_groups WHERE id = ? FOR UPDATE',
       [groupId]
     );
     if (groupRows.length === 0) {
@@ -463,8 +567,9 @@ router.delete('/:id/members/:userId', authMiddleware, async (req, res, next) => 
         'SELECT COUNT(*) AS count FROM study_group_members WHERE group_id = ?',
         [groupId]
       );
-      if (countRow.count < groupRows[0].max_members) {
-        await conn.query("UPDATE study_groups SET status = 'open' WHERE id = ?", [groupId]);
+      const beforeClose = new Date(groupRows[0].registration_close_at).getTime() > Date.now();
+      if (Number(countRow.count) < Number(groupRows[0].max_members) && beforeClose) {
+        await conn.query("UPDATE study_groups SET status = 'open', status_changed_at = NULL WHERE id = ?", [groupId]);
       }
     }
 
@@ -485,7 +590,7 @@ router.patch('/:id', authMiddleware, async (req, res, next) => {
     const userId = req.user.id;
     const { status } = req.body;
 
-    const [rows] = await pool.query('SELECT creator_id FROM study_groups WHERE id = ?', [groupId]);
+    const [rows] = await pool.query('SELECT creator_id, status, registration_close_at FROM study_groups WHERE id = ?', [groupId]);
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Group not found' });
     }
@@ -494,8 +599,24 @@ router.patch('/:id', authMiddleware, async (req, res, next) => {
     }
 
     if (status === 'closed') {
-      await pool.query("UPDATE study_groups SET status = 'closed' WHERE id = ?", [groupId]);
+      await pool.query("UPDATE study_groups SET status = 'closed', status_changed_at = CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00') WHERE id = ?", [groupId]);
       return res.json({ message: 'Group closed successfully.' });
+    }
+
+    // Reopen only before close time and when currently closed/full manual state.
+    if (status === 'open') {
+      const beforeClose = new Date(rows[0].registration_close_at).getTime() > Date.now();
+      if (!beforeClose) {
+        return res.status(409).json({ error: 'Tidak bisa membuka kembali setelah waktu penutupan.' });
+      }
+      const [[countRow]] = await pool.query('SELECT COUNT(*) AS count FROM study_group_members WHERE group_id = ?', [groupId]);
+      const [[group]] = await pool.query('SELECT max_members FROM study_groups WHERE id = ?', [groupId]);
+      const nextStatus = Number(countRow.count) >= Number(group.max_members) ? 'full' : 'open';
+      await pool.query(
+        "UPDATE study_groups SET status = ?, status_changed_at = ? WHERE id = ?",
+        [nextStatus, nextStatus === 'full' ? new Date() : null, groupId]
+      );
+      return res.json({ message: 'Group reopened successfully.' });
     }
 
     res.status(400).json({ error: 'Invalid status' });
@@ -605,19 +726,39 @@ router.post('/:id/posts', authMiddleware, async (req, res, next) => {
     const newPostId = result.insertId;
 
     // 5. Points calculation for answer (Anti-abuse checks: length >= 10, not own question)
-    let pointsResult = { awarded: 0 };
+    let pointsResult = { awarded: 0, capped: false, total: 0 };
     let badgeResult = { badgeRequested: false };
+
+    let monthly = { awarded: 0, capped: false, skipped: 'no_content' };
+    if (content && content.trim()) {
+      monthly = await awardMonthlyPoints(conn, {
+        userId,
+        userRole: req.user.role,
+        actionType: 'group_activity',
+        sourceType: 'group_post',
+        sourceId: newPostId
+      });
+    }
 
     if (type === 'answer') {
       const isLongEnough = content.trim().length >= 10;
       const isNotOwn = parentQuestion && parentQuestion.user_id !== userId;
 
-      if (isLongEnough && isNotOwn) {
+      if (isLongEnough && isNotOwn && monthly.awarded > 0) {
         pointsResult = await awardPoints(conn, userId, 'answer_post', { groupId });
+      } else if (isLongEnough && isNotOwn && monthly.awarded <= 0) {
+        const [[userRow]] = await conn.query('SELECT total_points FROM users WHERE id = ?', [userId]);
+        pointsResult = { awarded: 0, capped: Boolean(monthly.capped), total: userRow ? userRow.total_points : 0 };
+      } else {
+        const [[userRow]] = await conn.query('SELECT total_points FROM users WHERE id = ?', [userId]);
+        pointsResult = { awarded: 0, capped: Boolean(monthly.capped), total: userRow ? userRow.total_points : 0 };
       }
 
       // Check badge eligibility (Section 8.2)
       badgeResult = await checkBadgeEligibility(conn, userId, group.subject);
+    } else {
+      const [[userRow]] = await conn.query('SELECT total_points FROM users WHERE id = ?', [userId]);
+      pointsResult = { awarded: 0, capped: Boolean(monthly.capped), total: userRow ? userRow.total_points : 0 };
     }
 
     await conn.commit();
