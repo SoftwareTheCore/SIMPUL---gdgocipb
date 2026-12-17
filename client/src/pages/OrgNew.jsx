@@ -42,8 +42,10 @@ export default function OrgNew() {
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label>Nama organisasi *</label>
+            <label htmlFor="org-new-name">Nama organisasi *</label>
             <input
+              id="org-new-name"
+              name="name"
               required
               type="text"
               placeholder="e.g. ITB Game Development Club"
@@ -53,8 +55,10 @@ export default function OrgNew() {
           </div>
 
           <div className="form-group">
-            <label>Kategori</label>
+            <label htmlFor="org-new-category">Kategori</label>
             <select
+              id="org-new-category"
+              name="category"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               style={{
@@ -73,8 +77,10 @@ export default function OrgNew() {
           </div>
 
           <div className="form-group">
-            <label>Deskripsi & misi</label>
+            <label htmlFor="org-new-description">Deskripsi & misi</label>
             <textarea
+              id="org-new-description"
+              name="description"
               rows={3}
               placeholder="Visi, misi, dan kegiatan utama organisasi..."
               value={formData.description}

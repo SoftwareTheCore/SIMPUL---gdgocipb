@@ -8,7 +8,7 @@ export default function Logo({
   alt = BRAND.name,
 }) {
   const isMark = variant === 'mark';
-  const src = isMark ? '/logo-simpul-compact.webp' : '/simpul-horizontal.webp';
+  const src = isMark ? '/logo-simpul-compact.webp' : '/simpul-logo.png';
 
   return (
     <img

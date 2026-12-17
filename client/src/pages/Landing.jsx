@@ -622,7 +622,10 @@ export default function Landing() {
 
               <form className="lp-footer-join" onSubmit={handleFooterJoin}>
                 <input
+                  id="lp-footer-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   aria-label="Email kampus"
                   placeholder="nama@kampus.ac.id"
                   className="lp-footer-input"

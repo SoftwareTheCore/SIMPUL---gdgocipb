@@ -512,6 +512,8 @@ export default function GroupDetail() {
                 </div>
 
                 <textarea
+                  id="group-post-content"
+                  name="content"
                   required
                   rows={3}
                   value={content}

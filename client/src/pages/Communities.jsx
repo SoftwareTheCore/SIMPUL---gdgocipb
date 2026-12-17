@@ -95,9 +95,11 @@ export default function Communities() {
       </section>
 
       <section className="communities-controls">
-        <label className="open-party-search">
+        <label className="open-party-search" htmlFor="communities-search">
           <span aria-hidden="true">⌕</span>
           <input
+            id="communities-search"
+            name="q"
             type="search"
             placeholder="Cari komunitas, organisasi, atau topik..."
             value={searchTerm}
@@ -178,8 +180,10 @@ export default function Communities() {
 
             <form onSubmit={handleCreate} className="auth-form">
               <div className="form-group">
-                <label>Community Name *</label>
+                <label htmlFor="community-name">Community Name *</label>
                 <input
+                  id="community-name"
+                  name="name"
                   required
                   type="text"
                   placeholder="e.g. STEI Competitive Programming"
@@ -189,8 +193,10 @@ export default function Communities() {
               </div>
 
               <div className="form-group">
-                <label>Category</label>
+                <label htmlFor="community-category">Category</label>
                 <select
+                  id="community-category"
+                  name="category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   style={{
@@ -209,8 +215,10 @@ export default function Communities() {
               </div>
 
               <div className="form-group">
-                <label>Description</label>
+                <label htmlFor="community-description">Description</label>
                 <textarea
+                  id="community-description"
+                  name="description"
                   rows={3}
                   placeholder="Tujuan komunitas..."
                   value={formData.description}

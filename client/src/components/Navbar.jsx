@@ -150,6 +150,8 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
                 <form className="nav-search" role="search" onSubmit={handleSearch}>
                   <span className="material-symbols-outlined" aria-hidden="true">search</span>
                   <input
+                    id="nav-search-group"
+                    name="q"
                     type="search"
                     aria-label="Cari study group"
                     placeholder="Cari grup"

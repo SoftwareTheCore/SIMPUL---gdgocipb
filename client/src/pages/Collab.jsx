@@ -197,8 +197,10 @@ export default function Collab() {
 
             <form onSubmit={handleSendRequest} className="auth-form">
               <div className="form-group">
-                <label>Rencana kolaborasi *</label>
+                <label htmlFor="collab-message">Rencana kolaborasi *</label>
                 <textarea
+                  id="collab-message"
+                  name="message"
                   required
                   rows={4}
                   placeholder="Ceritakan rencana kolaborasi, ide event bareng, atau agenda bersama..."

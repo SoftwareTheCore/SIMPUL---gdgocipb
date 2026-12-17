@@ -528,17 +528,19 @@ export default function OrgEventWorkspace({ mode = 'events' }) {
           </button>
         </div>
         <div className="org-applicant-filters">
-          <label className="org-applicant-search">
+          <label className="org-applicant-search" htmlFor="org-applicant-search">
             <span aria-hidden="true">⌕</span>
             <input
+              id="org-applicant-search"
+              name="q"
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari nama, fakultas, program studi..."
             />
           </label>
-          <label>
-            <select aria-label="Filter status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+          <label htmlFor="org-applicant-status">
+            <select id="org-applicant-status" name="status" aria-label="Filter status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="all">Semua status</option>
               {!isRecruitmentView && <option value="checked_in">Sudah check-in</option>}
               {!isRecruitmentView && <option value="not_checked_in">Belum check-in</option>}

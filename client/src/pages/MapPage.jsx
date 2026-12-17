@@ -225,9 +225,11 @@ export default function MapPage() {
           <span className="map-live-count"><span aria-hidden="true">●</span> {places.length} lokasi terpantau</span>
         </div>
         <div className="map-discovery-controls">
-          <label className="map-search">
+          <label className="map-search" htmlFor="map-place-search">
             <span aria-hidden="true">⌕</span>
             <input
+              id="map-place-search"
+              name="q"
               type="search"
               placeholder="Cari gedung, spot, atau fasilitas..."
               value={placeSearch}
@@ -295,18 +297,22 @@ export default function MapPage() {
                     ? `${draftPin.latitude.toFixed(6)}, ${draftPin.longitude.toFixed(6)}`
                     : 'Koordinat belum dipilih'}
                 </div>
-                <label className="form-group">
+                <label className="form-group" htmlFor="map-location-name">
                   <span>Nama lokasi *</span>
                   <input
+                    id="map-location-name"
+                    name="name"
                     required
                     maxLength={150}
                     value={locationDraft.name}
                     onChange={(event) => setLocationDraft((current) => ({ ...current, name: event.target.value }))}
                   />
                 </label>
-                <label className="form-group">
+                <label className="form-group" htmlFor="map-location-type">
                   <span>Tipe lokasi *</span>
                   <select
+                    id="map-location-type"
+                    name="type"
                     required
                     value={locationDraft.type}
                     onChange={(event) => setLocationDraft((current) => ({ ...current, type: event.target.value }))}
@@ -316,25 +322,31 @@ export default function MapPage() {
                     <option value="event_venue">Venue event</option>
                   </select>
                 </label>
-                <label className="form-group">
+                <label className="form-group" htmlFor="map-location-address">
                   <span>Alamat</span>
                   <input
+                    id="map-location-address"
+                    name="address"
                     maxLength={255}
                     value={locationDraft.address}
                     onChange={(event) => setLocationDraft((current) => ({ ...current, address: event.target.value }))}
                   />
                 </label>
-                <label className="form-group">
+                <label className="form-group" htmlFor="map-location-short-description">
                   <span>Deskripsi singkat</span>
                   <input
+                    id="map-location-short-description"
+                    name="short_description"
                     maxLength={200}
                     value={locationDraft.short_description}
                     onChange={(event) => setLocationDraft((current) => ({ ...current, short_description: event.target.value }))}
                   />
                 </label>
-                <label className="form-group">
+                <label className="form-group" htmlFor="map-location-description">
                   <span>Deskripsi fasilitas</span>
                   <textarea
+                    id="map-location-description"
+                    name="description"
                     rows={3}
                     maxLength={5000}
                     value={locationDraft.description}

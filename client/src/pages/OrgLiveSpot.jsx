@@ -190,9 +190,11 @@ export default function OrgLiveSpot() {
             <button type="button" className="org-live-close-form" onClick={() => setShowMeetingForm(false)}>Tutup</button>
           </div>
           <form className="org-live-meeting-form" onSubmit={handleScheduleMeeting}>
-            <label>
+            <label htmlFor="org-meeting-location">
               <span>Ruang meeting</span>
               <select
+                id="org-meeting-location"
+                name="location_id"
                 required
                 value={meetingForm.location_id}
                 onChange={(event) => setMeetingForm({ ...meetingForm, location_id: event.target.value })}
@@ -202,9 +204,11 @@ export default function OrgLiveSpot() {
                 ))}
               </select>
             </label>
-            <label>
+            <label htmlFor="org-meeting-title">
               <span>Nama meeting</span>
               <input
+                id="org-meeting-title"
+                name="title"
                 required
                 maxLength="150"
                 value={meetingForm.title}
@@ -212,9 +216,11 @@ export default function OrgLiveSpot() {
                 placeholder="Contoh: Rapat koordinasi acara"
               />
             </label>
-            <label>
+            <label htmlFor="org-meeting-start">
               <span>Mulai</span>
               <input
+                id="org-meeting-start"
+                name="start_at"
                 required
                 type="datetime-local"
                 min={formatDateTimeInput(new Date())}
@@ -222,9 +228,11 @@ export default function OrgLiveSpot() {
                 onChange={(event) => setMeetingForm({ ...meetingForm, start_at: event.target.value })}
               />
             </label>
-            <label>
+            <label htmlFor="org-meeting-end">
               <span>Selesai</span>
               <input
+                id="org-meeting-end"
+                name="end_at"
                 required
                 type="datetime-local"
                 min={meetingForm.start_at}
@@ -232,9 +240,11 @@ export default function OrgLiveSpot() {
                 onChange={(event) => setMeetingForm({ ...meetingForm, end_at: event.target.value })}
               />
             </label>
-            <label className="org-live-meeting-description">
+            <label className="org-live-meeting-description" htmlFor="org-meeting-description">
               <span>Agenda (opsional)</span>
               <textarea
+                id="org-meeting-description"
+                name="description"
                 rows="2"
                 value={meetingForm.description}
                 onChange={(event) => setMeetingForm({ ...meetingForm, description: event.target.value })}
@@ -258,9 +268,11 @@ export default function OrgLiveSpot() {
             <Link to={`/orgs/${id}/events`}>Kelola event →</Link>
           </div>
           <div className="org-live-spot-filters">
-            <label className="org-live-spot-search">
+            <label className="org-live-spot-search" htmlFor="org-live-spot-search">
               <span aria-hidden="true">⌕</span>
               <input
+                id="org-live-spot-search"
+                name="q"
                 type="search"
                 placeholder="Cari nama ruang atau alamat..."
                 value={search}

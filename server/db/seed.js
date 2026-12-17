@@ -199,7 +199,7 @@ async function seed() {
     (5, 1, 'Career Prep: Software Engineering Mock Interview', 'Sesi latihan wawancara teknis dan review resume bersama para alumni industri teknologi.', 6, DATE_ADD(NOW(), INTERVAL 14 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 14 DAY), INTERVAL 4 HOUR), 25, FALSE, 'published')
   `);
 
-  await seedLiveSpotDemo(pool);
+  // await seedLiveSpotDemo(pool);
 
   await pool.query(`
     INSERT INTO paid_promotions

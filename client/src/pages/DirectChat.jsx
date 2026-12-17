@@ -153,9 +153,11 @@ export default function DirectChat() {
             <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
             Kembali ke komunitas
           </Link>
-          <label className="direct-chat-search">
+          <label className="direct-chat-search" htmlFor="direct-chat-search">
             <span className="material-symbols-outlined" aria-hidden="true">search</span>
             <input
+              id="direct-chat-search"
+              name="q"
               type="search"
               placeholder="Cari percakapan..."
               value={directorySearch}
@@ -223,6 +225,8 @@ export default function DirectChat() {
           {error && <p className="kating-chat-error direct-chat-error" role="alert">{error}</p>}
           <form className="kating-chat-composer direct-chat-composer" onSubmit={sendMessage}>
             <textarea
+              id="direct-chat-message"
+              name="message"
               aria-label="Pesan langsung"
               value={draft}
               maxLength={500}

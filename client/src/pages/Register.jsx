@@ -325,10 +325,11 @@ export default function Register() {
                   </div>
 
                   <div className="rc-form-field">
-                    <label className="rc-label" htmlFor="major">Program Studi</label>
+                    <label className="rc-label" htmlFor={isOtherFaculty ? 'major-other' : 'major'}>Program Studi</label>
                     {isOtherFaculty ? (
                       <input
-                        id="major"
+                        id="major-other"
+                        name="major"
                         type="text"
                         required
                         placeholder="Nama program studi"
@@ -340,6 +341,7 @@ export default function Register() {
                       <div className="rc-select-wrapper">
                         <select
                           id="major"
+                          name="major"
                           value={major}
                           onChange={(e) => setMajor(e.target.value)}
                           className="rc-select"

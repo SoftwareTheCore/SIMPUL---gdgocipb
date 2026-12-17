@@ -211,9 +211,11 @@ export default function CommunityRoom() {
             <span className="material-symbols-outlined" aria-hidden="true">explore</span>
             Jelajahi komunitas
           </Link>
-          <label className="community-directory-search">
+          <label className="community-directory-search" htmlFor="community-directory-search">
             <span className="material-symbols-outlined" aria-hidden="true">search</span>
             <input
+              id="community-directory-search"
+              name="q"
               type="search"
               placeholder="Cari komunitas..."
               value={directorySearch}
@@ -300,8 +302,10 @@ export default function CommunityRoom() {
 
           <form onSubmit={handleSend} className="community-message-form">
             {myRole === 'admin' && (
-              <label className="community-broadcast-toggle">
+              <label className="community-broadcast-toggle" htmlFor="community-broadcast">
                 <input
+                  id="community-broadcast"
+                  name="broadcast"
                   type="checkbox"
                   checked={isBroadcast}
                   onChange={(event) => setIsBroadcast(event.target.checked)}
@@ -311,6 +315,8 @@ export default function CommunityRoom() {
             )}
             <div className="community-message-input-row">
               <input
+                id="community-message-input"
+                name="message"
                 type="text"
                 required
                 maxLength={500}
