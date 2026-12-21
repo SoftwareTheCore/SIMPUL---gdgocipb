@@ -40,32 +40,34 @@ async function run(req, res, next, prompt, feature) {
 }
 
 async function getStudentChatContext(userId) {
-  const [events] = await pool.query(
-    `SELECT e.title, e.start_at, o.name AS organization, l.name AS place,
-            (SELECT COUNT(*) FROM event_applications ea WHERE ea.event_id = e.id) AS applications
-     FROM events e
-     JOIN organizations o ON o.id = e.organization_id
-     LEFT JOIN locations l ON l.id = e.location_id
-     WHERE e.status = 'published' AND e.start_at >= NOW()
-     ORDER BY e.start_at ASC
-     LIMIT 8`
-  );
-  const [groups] = await pool.query(
-    `SELECT g.title, g.subject, g.scheduled_at, g.max_members,
-            l.name AS place, COUNT(m.user_id) AS members
-     FROM study_groups g
-     LEFT JOIN locations l ON l.id = g.location_id
-     LEFT JOIN study_group_members m ON m.group_id = g.id
-     WHERE g.status = 'open' AND g.scheduled_at >= NOW()
-     GROUP BY g.id
-     HAVING COUNT(m.user_id) < g.max_members
-     ORDER BY g.scheduled_at ASC
-     LIMIT 8`
-  );
-  const [[profile]] = await pool.query(
-    'SELECT faculty, major FROM users WHERE id = ?',
-    [userId]
-  );
+  const [[events], [groups], [[profile]]] = await Promise.all([
+    pool.query(
+      `SELECT e.title, e.start_at, o.name AS organization, l.name AS place,
+              (SELECT COUNT(*) FROM event_applications ea WHERE ea.event_id = e.id) AS applications
+       FROM events e
+       JOIN organizations o ON o.id = e.organization_id
+       LEFT JOIN locations l ON l.id = e.location_id
+       WHERE e.status = 'published' AND e.start_at >= NOW()
+       ORDER BY e.start_at ASC
+       LIMIT 8`
+    ),
+    pool.query(
+      `SELECT g.title, g.subject, g.scheduled_at, g.max_members,
+              l.name AS place, COUNT(m.user_id) AS members
+       FROM study_groups g
+       LEFT JOIN locations l ON l.id = g.location_id
+       LEFT JOIN study_group_members m ON m.group_id = g.id
+       WHERE g.status = 'open' AND g.scheduled_at >= NOW()
+       GROUP BY g.id
+       HAVING COUNT(m.user_id) < g.max_members
+       ORDER BY g.scheduled_at ASC
+       LIMIT 8`
+    ),
+    pool.query(
+      'SELECT faculty, major FROM users WHERE id = ?',
+      [userId]
+    )
+  ]);
 
   return {
     profile: profile || {},
@@ -88,48 +90,50 @@ async function getOrganizationChatContext(userId) {
   }
 
   const organizationIds = organizations.map((organization) => organization.id);
-  const [[eventSummary]] = await pool.query(
-    `SELECT COUNT(*) AS total_events,
-            SUM(status = 'published') AS published_events,
-            SUM(status = 'draft') AS draft_events,
-            SUM(status = 'cancelled') AS cancelled_events
-     FROM events WHERE organization_id IN (?)`,
-    [organizationIds]
-  );
-  const [recentEvents] = await pool.query(
-    `SELECT o.name AS organization, e.title, e.start_at, e.status,
-            e.is_recruitment,
-            (SELECT COUNT(*) FROM event_applications ea WHERE ea.event_id = e.id) AS applications
-     FROM events e
-     JOIN organizations o ON o.id = e.organization_id
-     WHERE e.organization_id IN (?)
-     ORDER BY e.start_at DESC
-     LIMIT 30`,
-    [organizationIds]
-  );
-  const [venues] = await pool.query(
-    `SELECT id, name, type, organization_id
-     FROM locations
-     WHERE is_active = TRUE AND type IN ('meeting_room', 'event_venue')
-     ORDER BY name
-     LIMIT 40`
-  );
-  const [bookings] = await pool.query(`
-    SELECT e.location_id, l.name AS place, e.start_at,
-           COALESCE(e.end_at, DATE_ADD(e.start_at, INTERVAL 1 HOUR)) AS end_at,
-           'event' AS booking_type
-    FROM events e
-    JOIN locations l ON l.id = e.location_id
-    WHERE e.status = 'published' AND e.start_at >= NOW()
-    UNION ALL
-    SELECT m.location_id, l.name AS place, m.start_at, m.end_at,
-           'meeting' AS booking_type
-    FROM organization_meetings m
-    JOIN locations l ON l.id = m.location_id
-    WHERE m.status = 'scheduled' AND m.end_at >= NOW()
-    ORDER BY start_at ASC
-    LIMIT 60
-  `);
+  const [[[eventSummary]], [recentEvents], [venues], [bookings]] = await Promise.all([
+    pool.query(
+      `SELECT COUNT(*) AS total_events,
+              SUM(status = 'published') AS published_events,
+              SUM(status = 'draft') AS draft_events,
+              SUM(status = 'cancelled') AS cancelled_events
+       FROM events WHERE organization_id IN (?)`,
+      [organizationIds]
+    ),
+    pool.query(
+      `SELECT o.name AS organization, e.title, e.start_at, e.status,
+              e.is_recruitment,
+              (SELECT COUNT(*) FROM event_applications ea WHERE ea.event_id = e.id) AS applications
+       FROM events e
+       JOIN organizations o ON o.id = e.organization_id
+       WHERE e.organization_id IN (?)
+       ORDER BY e.start_at DESC
+       LIMIT 30`,
+      [organizationIds]
+    ),
+    pool.query(
+      `SELECT id, name, type, organization_id
+       FROM locations
+       WHERE is_active = TRUE AND type IN ('meeting_room', 'event_venue')
+       ORDER BY name
+       LIMIT 40`
+    ),
+    pool.query(`
+      SELECT e.location_id, l.name AS place, e.start_at,
+             COALESCE(e.end_at, DATE_ADD(e.start_at, INTERVAL 1 HOUR)) AS end_at,
+             'event' AS booking_type
+      FROM events e
+      JOIN locations l ON l.id = e.location_id
+      WHERE e.status = 'published' AND e.start_at >= NOW()
+      UNION ALL
+      SELECT m.location_id, l.name AS place, m.start_at, m.end_at,
+             'meeting' AS booking_type
+      FROM organization_meetings m
+      JOIN locations l ON l.id = m.location_id
+      WHERE m.status = 'scheduled' AND m.end_at >= NOW()
+      ORDER BY start_at ASC
+      LIMIT 60
+    `)
+  ]);
 
   return {
     organizations,
