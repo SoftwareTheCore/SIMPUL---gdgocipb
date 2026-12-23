@@ -46,7 +46,7 @@ export default function Admin() {
       showToast(res.data.message);
       loadAllQueues();
     } catch (err) {
-      showToast(err.response?.data?.error || `Failed to ${action} organization`);
+      showToast(err.response?.data?.error || `Gagal ${action} organisasi`);
     }
   };
 
@@ -56,7 +56,7 @@ export default function Admin() {
       showToast(res.data.message);
       loadAllQueues();
     } catch (err) {
-      showToast(err.response?.data?.error || `Failed to ${action} promotion`);
+      showToast(err.response?.data?.error || `Gagal ${action} promosi`);
     }
   };
 
@@ -66,7 +66,7 @@ export default function Admin() {
       showToast(res.data.message);
       loadAllQueues();
     } catch (err) {
-      showToast(err.response?.data?.error || `Failed to ${action} badge`);
+      showToast(err.response?.data?.error || `Gagal ${action} badge`);
     }
   };
 
@@ -75,7 +75,7 @@ export default function Admin() {
       {toast && <div className="toast-pill">{toast}</div>}
 
       <div style={{ marginBottom: '1.5rem' }}>
-        <h2>Admin Moderation Panel</h2>
+        <h2>Panel Moderasi Admin</h2>
         <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
           Verifikasi organisasi dan tinjau badge mahasiswa. Kelola lokasi melalui peta Campus Radar.
         </p>
@@ -89,7 +89,7 @@ export default function Admin() {
           className={activeTab === 'orgs' ? 'btn-primary' : 'btn-secondary'}
           style={{ fontSize: '0.85rem' }}
         >
-          Organizations ({pendingOrgs.length})
+          Organisasi ({pendingOrgs.length})
         </button>
         <Link
           to="/map"
@@ -110,7 +110,7 @@ export default function Admin() {
           className={activeTab === 'badges' ? 'btn-primary' : 'btn-secondary'}
           style={{ fontSize: '0.85rem' }}
         >
-          Badges ({pendingBadges.length})
+          Badge ({pendingBadges.length})
         </button>
       </div>
 
@@ -123,7 +123,7 @@ export default function Admin() {
             <div>
               {pendingOrgs.length === 0 ? (
                 <div className="empty-state" style={{ padding: '3rem 1rem', background: 'var(--card)', borderRadius: 'var(--radius-card)', border: '1px solid var(--border)' }}>
-                  ✅ No pending organizations. All verified!
+                  ✅ Tidak ada organisasi menunggu. Semua terverifikasi!
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -143,19 +143,19 @@ export default function Admin() {
                             className="btn-secondary"
                             style={{ color: 'var(--danger)', borderColor: 'var(--danger)', fontSize: '0.85rem' }}
                           >
-                            Reject
+                            Tolak
                           </button>
                           <button
                             onClick={() => handleOrgAction(org.id, 'verify')}
                             className="btn-primary"
                             style={{ fontSize: '0.85rem' }}
                           >
-                            Verify Organization
+                            Verifikasi Organisasi
                           </button>
                         </div>
                       </div>
                       <p style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--text)' }}>
-                        {org.description || 'No description provided.'}
+                        {org.description || 'Belum ada deskripsi.'}
                       </p>
                     </div>
                   ))}
@@ -203,7 +203,7 @@ export default function Admin() {
             <div>
               {pendingBadges.length === 0 ? (
                 <div className="empty-state" style={{ padding: '3rem 1rem', background: 'var(--card)', borderRadius: 'var(--radius-card)', border: '1px solid var(--border)' }}>
-                  ✅ No pending badge approvals.
+                  ✅ Tidak ada permintaan badge yang menunggu.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -218,7 +218,7 @@ export default function Admin() {
                             Candidate: <strong>{bg.user_name}</strong> ({bg.faculty} • {bg.major})
                           </p>
                           <span style={{ fontSize: '0.85rem', color: 'var(--ok)', fontWeight: 600 }}>
-                            Qualified with {bg.answer_count} answers in {bg.subject} study groups
+                            Layak dengan {bg.answer_count} jawaban di grup studi {bg.subject}
                           </span>
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -227,14 +227,14 @@ export default function Admin() {
                             className="btn-secondary"
                             style={{ color: 'var(--danger)', borderColor: 'var(--danger)', fontSize: '0.85rem' }}
                           >
-                            Reject
+                            Tolak
                           </button>
                           <button
                             onClick={() => handleBadgeAction(bg.id, 'approve')}
                             className="btn-primary"
                             style={{ fontSize: '0.85rem' }}
                           >
-                            Approve Badge
+                            Setujui Badge
                           </button>
                         </div>
                       </div>

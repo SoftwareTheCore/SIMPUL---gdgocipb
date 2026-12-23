@@ -172,7 +172,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
             {user?.role === 'organization' && (
               <>
                 <div className="sidebar-section">
-                  <div className="sidebar-section-heading">Workspace</div>
+                  <div className="sidebar-section-heading">Organisasi</div>
                   {navLink('/', strings.nav.home, 'home', true)}
                   {navLink('/kating', 'Asisten Kating', katingIcon)}
                 </div>
@@ -212,7 +212,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
                   id="nav-search-group"
                   name="q"
                   type="search"
-                  aria-label="Cari study group"
+                  aria-label="Cari grup"
                   placeholder="Cari grup"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}

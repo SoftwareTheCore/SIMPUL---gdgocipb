@@ -52,12 +52,12 @@ export default function Collab() {
         to_org_id: selectedToOrg.id,
         message: collabMessage
       });
-      showToast('Collaboration request sent!');
+      showToast('Permintaan kolaborasi terkirim!');
       setSelectedToOrg(null);
       setCollabMessage('');
       loadCollabData();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to send collaboration request');
+      showToast(err.response?.data?.error || 'Gagal mengirim permintaan kolaborasi');
     } finally {
       setSubmitting(false);
     }
@@ -69,7 +69,7 @@ export default function Collab() {
       showToast(res.data.message);
       loadCollabData();
     } catch (err) {
-      showToast(err.response?.data?.error || `Failed to ${action} request`);
+      showToast(err.response?.data?.error || `Gagal ${action} permintaan`);
     }
   };
 

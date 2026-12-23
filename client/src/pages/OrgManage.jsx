@@ -127,17 +127,17 @@ export default function OrgManage() {
         description,
         open_for_collab: org.status === 'verified' ? openCollab : false
       });
-      showToast('Organization settings updated!');
+      showToast('Pengaturan organisasi diperbarui!');
       loadData();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to update organization');
+      showToast(err.response?.data?.error || 'Gagal memperbarui organisasi');
     }
   };
 
   const handleCreateEvent = async (e) => {
     e.preventDefault();
     if (org.status !== 'verified') {
-      showToast('Cannot publish event: Organization is not verified yet.');
+      showToast('Tidak dapat mempublikasikan event: Organisasi belum diverifikasi.');
       return;
     }
     const closeAt = new Date(eventForm.registration_close_at);
@@ -162,11 +162,11 @@ export default function OrgManage() {
         promote: eventForm.promote,
         payment_reference: eventForm.payment_reference || null
       });
-      showToast('Event published successfully!');
+      showToast('Event berhasil dipublikasikan!');
       setEventForm({ title: '', description: '', location_id: locations[0]?.id || '', start_at: '', registration_close_at: '', end_at: '', capacity: '', is_recruitment: false, promote: false, payment_reference: '' });
       navigate(`/orgs/${id}/events`);
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to publish event');
+      showToast(err.response?.data?.error || 'Gagal mempublikasikan event');
     } finally {
       setEventSubmitting(false);
     }
@@ -207,7 +207,7 @@ export default function OrgManage() {
         <div className="org-manage-identity">
           <div className="org-manage-mark" aria-hidden="true">{org.name.charAt(0).toUpperCase()}</div>
           <div>
-            <span className="eyebrow">Organization workspace</span>
+            <span className="eyebrow">Workspace Organisasi</span>
             <h1>{org.name}</h1>
             <span className={`status-badge status-${org.status}`}>{org.status.toUpperCase()}</span>
           </div>
@@ -466,7 +466,7 @@ export default function OrgManage() {
             <span className="eyebrow">Akses cepat</span>
             <Link to={`/orgs/${id}`} className="org-shortcut-link">Lihat profil publik <span>→</span></Link>
             <Link to="/collab" className="org-shortcut-link">Kolaborasi kampus <span>→</span></Link>
-            <Link to="/communities" className="org-shortcut-link">Chat Hub organisasi <span>→</span></Link>
+            <Link to="/communities" className="org-shortcut-link">Obrolan organisasi <span>→</span></Link>
           </section>
         </div>
       </section>

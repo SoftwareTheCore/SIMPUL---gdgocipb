@@ -93,11 +93,11 @@ export default function EventDetail() {
     setSubmitting(true);
     try {
       await api.post(`/events/${id}/apply`, { message: applyMessage });
-      showToast('Application submitted! Status: Pending.');
+      showToast('Aplikasi terkirim! Status: Menunggu.');
       setApplyMessage('');
       loadEvent();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to submit application');
+      showToast(err.response?.data?.error || 'Gagal mengirimkan aplikasi');
     } finally {
       setSubmitting(false);
     }
@@ -109,7 +109,7 @@ export default function EventDetail() {
       showToast(res.data.message);
       loadEvent();
     } catch (err) {
-      showToast(err.response?.data?.error || `Failed to ${action} applicant`);
+      showToast(err.response?.data?.error || `Gagal ${action} aplikasi`);
     }
   };
 

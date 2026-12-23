@@ -569,7 +569,7 @@ export default function Home() {
         <div className="home-section-heading">
           <div>
             <span className="eyebrow">Percakapan kampus</span>
-            <h2>Chat Hub</h2>
+            <h2>Obrolan Kampus</h2>
           </div>
           <Link to="/communities">Semua →</Link>
         </div>
@@ -721,7 +721,7 @@ export default function Home() {
         <div className="dash-card">
           <div className="dash-card-header">
             <h4>Peringkat Teratas</h4>
-            <Link to="/leaderboard">Leaderboard</Link>
+            <Link to="/leaderboard">Peringkat</Link>
           </div>
           <div className="dash-list">
             {homeData?.top3?.map((st, idx) => (

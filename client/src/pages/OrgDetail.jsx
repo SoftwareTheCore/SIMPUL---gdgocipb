@@ -65,7 +65,7 @@ export default function OrgDetail() {
           <div className="org-linked-community">
             <span className="org-community-mark">#</span>
             <div>
-              <strong>Chat Hub resmi</strong>
+              <strong>Obrolan resmi</strong>
               <span>{community.name}</span>
             </div>
             <Link to={`/communities/${community.id}`} className="btn-secondary">Buka komunitas →</Link>

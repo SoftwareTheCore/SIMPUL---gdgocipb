@@ -43,11 +43,11 @@ export default function Party() {
   const handleJoin = async (groupId) => {
     try {
       const res = await api.post(`/groups/${groupId}/join`);
-      showToast(res.data.points?.awarded > 0 ? `+${res.data.points.awarded} points earned! 🎉` : 'Joined group successfully!');
+      showToast(res.data.points?.awarded > 0 ? `+${res.data.points.awarded} poin berhasil didapatkan! 🎉` : 'Berhasil bergabung dengan grup!');
       refreshProfile();
       fetchGroups();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Could not join group');
+      showToast(err.response?.data?.error || 'Tidak dapat bergabung dengan grup');
     }
   };
 
@@ -180,7 +180,7 @@ export default function Party() {
                   </Link>
                   {g.is_member ? (
                     <span style={{ display: 'flex', alignItems: 'center', padding: '0 0.75rem', color: 'var(--ok)', fontWeight: 600, fontSize: '0.85rem' }}>
-                      Joined
+                      Tergabung
                     </span>
                   ) : isClosed ? (
                     <button disabled className="btn-secondary" style={{ opacity: 0.6, fontSize: '0.85rem' }}>

@@ -184,7 +184,7 @@ export default function MapPage() {
     try {
       const response = await api.post(`/groups/${groupId}/join`);
       showToast(response.data.points?.awarded > 0
-        ? `+${response.data.points.awarded} points earned!`
+        ? `+${response.data.points.awarded} poin berhasil didapatkan!`
         : 'Berhasil bergabung dengan Open Party.');
       refreshProfile();
       await loadMapData();

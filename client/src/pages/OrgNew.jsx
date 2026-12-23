@@ -24,7 +24,7 @@ export default function OrgNew() {
       await refreshProfile();
       navigate(`/orgs/${res.data.id}`);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to register organization');
+      setError(err.response?.data?.error || 'Gagal mendaftarkan organisasi');
       setSubmitting(false);
     }
   };

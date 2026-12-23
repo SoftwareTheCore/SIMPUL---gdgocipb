@@ -2,18 +2,18 @@ export const strings = {
   appName: 'SIMPUL',
   tagline: 'Lebih Banyak Koneksi, Lebih Berkolaborasi',
   nav: {
-    home: 'Home',
+    home: 'Beranda',
     map: 'Campus Radar',
     party: 'Open Party',
-    communities: 'Chat Hub',
-    events: 'Events',
-    leaderboard: 'Leaderboard',
-    profile: 'Profile',
+    communities: 'Obrolan',
+    events: 'Event',
+    leaderboard: 'Peringkat',
+    profile: 'Profil',
     admin: 'Admin',
-    myOrg: 'My Organization',
-    collab: 'Collaborate',
-    login: 'Login',
-    register: 'Register',
-    logout: 'Logout'
+    myOrg: 'Organisasi Saya',
+    collab: 'Kolaborasi',
+    login: 'Masuk',
+    register: 'Daftar',
+    logout: 'Keluar'
   }
 };

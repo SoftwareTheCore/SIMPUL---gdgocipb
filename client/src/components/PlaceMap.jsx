@@ -180,8 +180,8 @@ export default function PlaceMap({
           >
             <Tooltip direction="top" offset={[0, -10]} opacity={1}>
               <div className="map-tooltip-content">
-                <strong>{req.name} (Pending Approval)</strong>
-                <p>Status: Under admin review</p>
+                <strong>{req.name} (Menunggu Persetujuan)</strong>
+                <p>Status: Ditinjau admin</p>
               </div>
             </Tooltip>
           </Marker>

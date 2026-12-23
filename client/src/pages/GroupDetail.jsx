@@ -278,7 +278,7 @@ export default function GroupDetail() {
       setData(resGroup.data);
       setPosts(resPosts.data);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load group');
+      setError(err.response?.data?.error || 'Gagal memuat grup');
     } finally {
       setLoading(false);
     }
@@ -291,23 +291,23 @@ export default function GroupDetail() {
   const handleJoin = async () => {
     try {
       const res = await api.post(`/groups/${id}/join`);
-      showToast(res.data.points?.awarded > 0 ? `+${res.data.points.awarded} points earned! 🎉` : 'Joined group successfully!');
+      showToast(res.data.points?.awarded > 0 ? `+${res.data.points.awarded} poin berhasil didapatkan! 🎉` : 'Berhasil bergabung dengan grup!');
       refreshProfile();
       loadGroupAndPosts();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Could not join group');
+      showToast(err.response?.data?.error || 'Tidak dapat bergabung dengan grup');
     }
   };
 
   const handleLeave = async () => {
-    if (!window.confirm('Are you sure you want to leave this study group?')) return;
+    if (!window.confirm('Apakah yakin ingin keluar dari grup belajar ini?')) return;
     try {
       await api.delete(`/groups/${id}/join`);
-      showToast('You have left the group.');
+      showToast('Kamu telah keluar dari grup.');
       refreshProfile();
       loadGroupAndPosts();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Could not leave group');
+      showToast(err.response?.data?.error || 'Tidak dapat keluar dari grup');
     }
   };
 
@@ -326,13 +326,13 @@ export default function GroupDetail() {
   };
 
   const handleClose = async () => {
-    if (!window.confirm('Close this group? It will no longer accept new members or appear on the map.')) return;
+    if (!window.confirm('Tutup grup ini? Grup tidak akan menerima anggota baru atau muncul di peta lagi.')) return;
     try {
       await api.patch(`/groups/${id}`, { status: 'closed' });
-      showToast('Group has been closed.');
+      showToast('Grup telah ditutup.');
       loadGroupAndPosts();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Could not close group');
+      showToast(err.response?.data?.error || 'Tidak dapat menutup grup');
     }
   };
 
@@ -348,15 +348,15 @@ export default function GroupDetail() {
         parent_id: replyToParentId
       });
 
-      let message = 'Posted successfully!';
+      let message = 'Berhasil diposting!';
       if (res.data.points?.awarded > 0) {
-        message = `+${res.data.points.awarded} points earned! 🎉`;
+        message = `+${res.data.points.awarded} poin berhasil didapatkan! 🎉`;
       } else if (res.data.points?.capped) {
-        message = 'Daily limit reached for answer points.';
+        message = 'Batas harian poin jawaban telah tercapai.';
       }
 
       if (res.data.badgeRequested) {
-        message += ` 🏅 You qualified for "${res.data.badgeName || 'Expert'}" badge! Pending moderator approval.`;
+        message += ` 🏅 Kamu layak untuk badge "${res.data.badgeName || 'Ahli'}"! Menunggu persetujuan moderator.`;
       }
 
       showToast(message);
@@ -368,7 +368,7 @@ export default function GroupDetail() {
       const pRes = await api.get(`/groups/${id}/posts`);
       setPosts(pRes.data);
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to submit post');
+      showToast(err.response?.data?.error || 'Gagal mengirim postingan');
     } finally {
       setSubmitting(false);
     }
@@ -521,7 +521,7 @@ export default function GroupDetail() {
                     replyToParentId
                       ? 'Write your detailed answer (min 10 chars to earn points)...'
                       : postType === 'question'
-                      ? 'Ask a question for your study group...'
+                      ? 'Ajukan pertanyaan untuk grup belajar Anda...'
                       : 'Share a note or study resource...'
                   }
                   style={{
@@ -543,7 +543,7 @@ export default function GroupDetail() {
               </form>
             ) : (
               <div style={{ padding: '1rem', background: 'var(--bg)', borderRadius: 'var(--radius-btn)', textAlign: 'center', marginBottom: '1.5rem', color: 'var(--muted)' }}>
-                🔒 Join this study group to ask questions and share answers.
+                🔒 Gabung grup belajar untuk bertanya dan berbagi jawaban.
               </div>
             )}
 

@@ -24,7 +24,7 @@ export default function PublicProfile() {
   if (!data) {
     return (
       <div className="container" style={{ padding: '2rem 1rem' }}>
-        <div className="alert-error">Profile not found.</div>
+        <div className="alert-error">Profil tidak ditemukan.</div>
       </div>
     );
   }
@@ -41,22 +41,22 @@ export default function PublicProfile() {
           <div>
             <h2>{user.name}</h2>
             <p className="profile-meta">
-              {user.faculty || 'Campus Student'} {user.major ? `• ${user.major}` : ''}
+              {user.faculty || 'Mahasiswa kampus'} {user.major ? `• ${user.major}` : ''}
             </p>
           </div>
         </div>
 
         <div className="stats-grid" style={{ marginTop: '1.5rem' }}>
           <div className="stat-card">
-            <span className="stat-label">Total Points</span>
+            <span className="stat-label">Total Poin</span>
             <span className="stat-val">⭐ {user.total_points}</span>
           </div>
           <div className="stat-card">
-            <span className="stat-label">Campus Leaderboard Rank</span>
+            <span className="stat-label">Peringkat Leaderboard</span>
             <span className="stat-val">#{user.rank > 0 ? user.rank : '-'}</span>
           </div>
           <div className="stat-card">
-            <span className="stat-label">Verified Badges</span>
+            <span className="stat-label">Badge Terverifikasi</span>
             <span className="stat-val">🏅 {badges.length}</span>
           </div>
           <div className="stat-card">
@@ -66,9 +66,9 @@ export default function PublicProfile() {
         </div>
 
         <div style={{ marginTop: '2rem' }}>
-          <h3>Earned Badges</h3>
+          <h3>Badge yang Diperoleh</h3>
           {badges.length === 0 ? (
-            <p className="empty-state">No approved badges yet.</p>
+            <p className="empty-state">Belum ada badge yang disetujui.</p>
           ) : (
             <div className="badges-grid" style={{ marginTop: '1rem' }}>
               {badges.map((badge) => (
@@ -85,7 +85,7 @@ export default function PublicProfile() {
         </div>
 
         <Link to="/leaderboard" className="btn-secondary" style={{ display: 'inline-block', marginTop: '1.5rem' }}>
-          Back to leaderboard
+          Kembali ke peringkat
         </Link>
       </div>
     </div>

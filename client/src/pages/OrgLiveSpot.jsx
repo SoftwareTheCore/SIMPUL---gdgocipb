@@ -146,7 +146,7 @@ export default function OrgLiveSpot() {
       <header className="org-live-spot-hero">
         <div>
           <div className="org-live-spot-breadcrumb">
-            <Link to="/">Home</Link><span>›</span><span>{data?.organization?.name || 'Organisasi'}</span><span>›</span><strong>Ruang &amp; Venue</strong>
+            <Link to="/">Beranda</Link><span>›</span><span>{data?.organization?.name || 'Organisasi'}</span><span>›</span><strong>Ruang &amp; Venue</strong>
           </div>
           <span className="eyebrow">Event &amp; meeting organisasi</span>
           <h1>Ruang &amp; Venue Organisasi</h1>

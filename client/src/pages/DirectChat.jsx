@@ -142,7 +142,7 @@ export default function DirectChat() {
     <main className="kating-chat-page direct-chat-page">
       <header className="kating-chat-header">
         <div>
-          <span className="kating-chat-eyebrow">Chat Hub</span>
+          <span className="kating-chat-eyebrow">Obrolan</span>
           <h1>Pesan langsung</h1>
           <p>Percakapan pribadi antar mahasiswa dan organisasi.</p>
         </div>

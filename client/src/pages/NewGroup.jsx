@@ -60,7 +60,7 @@ export default function NewGroup() {
       const res = await api.post('/groups', formData);
       navigate(`/groups/${res.data.id}`);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to create study group');
+      setError(err.response?.data?.error || 'Gagal membuat grup belajar');
       setSubmitting(false);
     }
   };

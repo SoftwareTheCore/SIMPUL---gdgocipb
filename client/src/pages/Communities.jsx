@@ -53,10 +53,10 @@ export default function Communities() {
   const handleJoin = async (id) => {
     try {
       await api.post(`/communities/${id}/join`);
-      showToast('Joined community successfully!');
+      showToast('Berhasil bergabung dengan komunitas!');
       loadCommunities();
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to join');
+      showToast(err.response?.data?.error || 'Gagal bergabung');
     }
   };
 
@@ -67,10 +67,10 @@ export default function Communities() {
       const res = await api.post('/communities', formData);
       setShowModal(false);
       setFormData({ name: '', category: 'Akademik', description: '' });
-      showToast('Community created successfully!');
+      showToast('Komunitas berhasil dibuat!');
       navigate(`/communities/${res.data.id}`);
     } catch (err) {
-      showToast(err.response?.data?.error || 'Failed to create community');
+      showToast(err.response?.data?.error || 'Gagal membuat komunitas');
     } finally {
       setSubmitting(false);
     }

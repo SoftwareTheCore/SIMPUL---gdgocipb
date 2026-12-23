@@ -188,7 +188,7 @@ export default function CommunityRoom() {
         <div className="community-workspace-title">
           <span className="community-title-mark" aria-hidden="true">#</span>
           <div>
-            <span className="eyebrow">Community Chat Hub</span>
+            <span className="eyebrow">Obrolan Komunitas</span>
             <h1>Ruang diskusi kampus</h1>
           </div>
           <span className="community-prototype-status">Realtime WebSocket</span>
