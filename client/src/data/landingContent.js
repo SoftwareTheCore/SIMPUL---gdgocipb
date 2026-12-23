@@ -104,52 +104,26 @@ export const LANDING = {
     { id: 'e1', title: '[NAMA EVENT 1]', org: '[NAMA ORGANISASI]', location: '[LOKASI EVENT]', date: '[TANGGAL/WAKTU]', tag: 'Terbuka' },
     { id: 'e2', title: '[NAMA EVENT 2]', org: '[NAMA ORGANISASI]', location: '[LOKASI EVENT]', date: '[TANGGAL/WAKTU]', tag: 'Terbuka' },
   ],
-  testimonials: [
-    {
-      name: '[NAMA MAHASISWA]',
-      meta: '[ANGKATAN] • [FAKULTAS]',
-      tag: '[PROGRAM STUDI/UKM]',
-      quote: '[KUTIPAN TESTIMONI 1: ceritakan pengalaman pakai SIMPUL di IPB.]',
-      image: '/images/testimoni-1.webp',
-      tone: 'primary',
-    },
-    {
-      name: '[NAMA MAHASISWA]',
-      meta: '[ANGKATAN] • [FAKULTAS]',
-      tag: '[PROGRAM STUDI/UKM]',
-      quote: '[KUTIPAN TESTIMONI 2: ceritakan pengalaman pakai SIMPUL di IPB.]',
-      image: '/images/testimoni-2.webp',
-      tone: 'white',
-    },
-    {
-      name: '[NAMA MAHASISWA]',
-      meta: '[ANGKATAN] • [FAKULTAS]',
-      tag: '[PROGRAM STUDI/UKM]',
-      quote: '[KUTIPAN TESTIMONI 3: ceritakan pengalaman pakai SIMPUL di IPB.]',
-      image: '/images/testimoni-3.webp',
-      tone: 'white',
-    },
-  ],
   faq: [
     {
       q: 'Apakah SIMPUL hanya untuk mahasiswa IPB University?',
-      a: 'SIMPUL dirancang untuk mahasiswa dan organisasi kampus IPB University di Bogor. [ISI DETAIL AKSES/JANGKAUAN].',
+      a: 'Ya, SIMPUL dirancang khusus untuk mahasiswa, himpunan, dan UKM di lingkungan IPB University (Dramaga & Baranangsiang) agar kolaborasi lintas fakultas dan kegiatan kampus lebih terpusat.',
     },
     {
       q: 'Bagaimana data Campus Radar diperbarui?',
-      a: 'Status spot belajar diperbarui dari laporan komunitas dan/atau pengelola lokasi. [ISI MEKANISME UPDATE RESMI].',
+      a: 'Status kepadatan dan ketersediaan spot belajar (Lega, Sedang, Padat) diperbarui secara langsung dari laporan mahasiswa di lokasi serta pengelola atau organisasi yang bertugas.',
     },
     {
-      q: 'Apakah saya bisa membuat sesi Open Party?',
-      a: 'Bisa. Mahasiswa dapat membuat sesi belajar dengan mata kuliah, lokasi, waktu, dan kuota. [ISI ATURAN/KETENTUAN].',
+      q: 'Apakah saya bisa membuat sesi Open Party sendiri?',
+      a: 'Bisa. Setelah masuk, kamu dapat membuat sesi Open Party dengan menentukan topik atau mata kuliah, lokasi spot belajar, waktu mulai, serta kuota peserta agar mahasiswa lain bisa langsung bergabung.',
     },
     {
-      q: 'Bagaimana check-in QR event bekerja?',
-      a: 'Peserta yang terdaftar mendapat tiket QR, lalu panitia memindai QR untuk mencatat kehadiran. [ISI DETAIL ALUR].',
+      q: 'Bagaimana cara kerja tiket dan check-in QR event?',
+      a: 'Setiap peserta yang mendaftar event kampus di SIMPUL akan mendapatkan tiket digital berisi kode QR unik. Saat acara berlangsung, panitia cukup memindai QR tersebut untuk mencatat presensi secara otomatis.',
     },
     {
-      q: 'Apakah SIMPUL berbayar?',
-      a: '[ISI STATUS BIAYA/AKSES SIMPUL].',
+      q: 'Apakah penggunaan SIMPUL berbayar?',
+      a: 'Tidak. Seluruh fitur utama SIMPUL—mulai dari Campus Radar, Open Party, Ruang Komunitas, hingga pendaftaran event dengan tiket QR—dapat digunakan secara gratis oleh sivitas IPB University.',
     },
   ],
   cta: {

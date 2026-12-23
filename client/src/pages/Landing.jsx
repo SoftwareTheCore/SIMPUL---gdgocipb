@@ -164,7 +164,7 @@ export default function Landing() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -312,11 +312,10 @@ export default function Landing() {
   const navLinks = [
     { label: 'Tentang', href: '#tentang' },
     { label: 'Fitur', href: '#fitur' },
-    { label: 'Cerita', href: '#cerita' },
     { label: 'FAQ', href: '#faq' },
   ];
   return (
-    <div className={`lp-page${scrolled ? ' is-scrolled' : ''}`} ref={rootRef} id="beranda">
+    <div className={`lp-page${scrolled ? ' is-scrolled' : ''}${mobileOpen ? ' is-menu-open' : ''}`} ref={rootRef} id="beranda">
       <a className="lp-skip" href="#main">Lewati ke konten</a>
 
       <header className="lp-nav-wrap">
@@ -327,14 +326,11 @@ export default function Landing() {
             </span>
           </a>
 
-          <div className="lp-nav-links">
-            {navLinks.map((l) => <a key={l.href} href={l.href} className="lp-nav-link">{l.label}</a>)}
-          </div>
-
           <div className="lp-nav-actions">
-            <button type="button" className="lp-icon-btn" aria-label="Buka pencarian" onClick={() => setSearchOpen(true)}>
-              <Icon name="search" aria-hidden="true" />
-            </button>
+            <div className="lp-nav-links">
+              {navLinks.map((l) => <a key={l.href} href={l.href} className="lp-nav-link">{l.label}</a>)}
+            </div>
+            <Link className="lp-btn lp-btn-nav lp-btn-nav-outline" to="/login">Masuk</Link>
             <Link className="lp-btn lp-btn-primary lp-btn-nav" to="/register">Daftar Sekarang</Link>
             <button
               type="button"
@@ -353,6 +349,14 @@ export default function Landing() {
           </div>
         </nav>
 
+        {mobileOpen && (
+          <div
+            className="lp-mobile-backdrop"
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
+
         <div
           id="lp-mobile-drawer"
           ref={mobileDrawerRef}
@@ -361,11 +365,20 @@ export default function Landing() {
           aria-label="Menu navigasi"
           aria-hidden={!mobileOpen}
         >
-          {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="lp-mobile-link" onClick={() => setMobileOpen(false)}>{l.label}</a>
-          ))}
-          <button type="button" className="lp-mobile-link lp-mobile-link-btn" onClick={() => { setSearchOpen(true); setMobileOpen(false); }}>Cari fitur</button>
-          <Link className="lp-btn lp-btn-primary lp-btn-block" to="/register" onClick={() => setMobileOpen(false)}>Daftar Sekarang</Link>
+          <div className="lp-mobile-menu-links">
+            {navLinks.map((l) => (
+              <a key={l.href} href={l.href} className="lp-mobile-link" onClick={() => setMobileOpen(false)}>
+                <span>{l.label}</span>
+                <span className="lp-mobile-link-arrow" aria-hidden="true">
+                  <Icon name="chevron_right" />
+                </span>
+              </a>
+            ))}
+          </div>
+          <div className="lp-mobile-menu-actions">
+            <Link className="lp-btn lp-btn-ghost lp-btn-block" to="/login" onClick={() => setMobileOpen(false)}>Masuk</Link>
+            <Link className="lp-btn lp-btn-primary lp-btn-block" to="/register" onClick={() => setMobileOpen(false)}>Daftar Sekarang</Link>
+          </div>
         </div>
       </header>
 
@@ -709,44 +722,6 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        {/* TESTIMONIALS */}
-        <section className="lp-section" id="cerita">
-          <div className="lp-container">
-            <div className="lp-section-head lp-section-head-center" data-reveal>
-              <p className="lp-eyebrow"><span className="lp-eyebrow-dot" aria-hidden="true" />Cerita mahasiswa</p>
-              <h2 className="lp-h2">
-                <span className="lp-line">Pengalaman dari</span>
-                <span className="lp-line lp-muted">sudut kampus IPB.</span>
-              </h2>
-            </div>
-
-            <div className="lp-testi-grid" data-reveal>
-              {LANDING.testimonials.map((t, i) => (
-                <article key={i} className={`lp-testi-card tone-${t.tone}`}>
-                  <p className="lp-testi-quote">"{t.quote}"</p>
-                  <div className="lp-testi-footer">
-                    <div className="lp-testi-person">
-                      <div className="lp-testi-avatar">
-                        <img src={t.image} alt="" width="800" height="534" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                        <span className="lp-testi-avatar-fallback" aria-hidden="true"><Icon name="person" /></span>
-                      </div>
-                      <div>
-                        <p className="lp-testi-name">{t.name}</p>
-                        <p className="lp-mono lp-testi-meta">{t.meta}</p>
-                      </div>
-                    </div>
-                    <span className="lp-testi-tag">{t.tag}</span>
-                  </div>
-                  <button type="button" className="lp-testi-arrow" aria-label="Lihat fitur terkait" onClick={() => goFeature('radar')}>
-                    <Icon name="north_east" aria-hidden="true" />
-                  </button>
-                </article>
-              ))}
-            </div>
-            <p className="lp-placeholder-note" data-reveal>Testimoni placeholder — ganti dengan kutipan nyata + izin pemilik.</p>
-          </div>
-        </section>
-
         {/* FAQ */}
         <section className="lp-section lp-section-soft" id="faq">
           <div className="lp-container lp-faq-wrap">

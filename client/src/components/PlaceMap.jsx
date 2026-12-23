@@ -120,7 +120,7 @@ export default function PlaceMap({
         doubleClickZoom={!mini}
         boxZoom={!mini}
         keyboard={!mini}
-        style={{ width: '100%', height: '100%', borderRadius: mini ? 'var(--radius-btn)' : 'var(--radius-card)' }}
+        style={{ width: '100%', height: '100%', borderRadius: mini ? '0.85rem' : 'var(--radius-card)' }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'

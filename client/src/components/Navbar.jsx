@@ -3,9 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { strings } from '../strings';
-import Logo from './Logo';
 import KatingMark from './KatingMark';
-import CollapsibleNavGroup from './CollapsibleNavGroup';
 
 export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () => {} }) {
   const { user, extra, logout } = useAuth();
@@ -94,9 +92,19 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
         <div className="app-sidebar-header">
           <Link to="/" className="nav-brand" onClick={closeMenu} aria-label="SIMPUL">
             {collapsed ? (
-              <Logo height={28} variant="mark" className="nav-brand-logo-mark" />
+              <img
+                src="/images/logo-simpul.webp"
+                alt="SIMPUL"
+                className="nav-brand-logo-mark"
+                style={{ height: '32px', width: 'auto', display: 'block', objectFit: 'contain' }}
+              />
             ) : (
-              <Logo height={40} variant="horizontal" className="nav-brand-logo" />
+              <img
+                src="/simpul-horizontal.webp"
+                alt="SIMPUL"
+                className="nav-brand-logo"
+                style={{ height: '42px', width: 'auto', display: 'block', objectFit: 'contain' }}
+              />
             )}
           </Link>
           <button
@@ -113,20 +121,25 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
           <button
             type="button"
             className="sidebar-toggle mobile-sidebar-toggle"
-            aria-label={mobileOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+            aria-label="Buka navigasi"
             aria-expanded={mobileOpen}
             aria-controls="app-sidebar-menu"
-            onClick={() => setMobileOpen((open) => !open)}
-            title={mobileOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+            onClick={() => setMobileOpen(true)}
+            title="Buka navigasi"
           >
-            <Icon name={mobileOpen ? 'close' : 'menu'} aria-hidden="true" />
+            <Icon name="menu" aria-hidden="true" />
           </button>
         </div>
 
         <div className="app-sidebar-menu" id="app-sidebar-menu">
           <div className="mobile-drawer-header">
             <Link to="/" className="nav-brand" onClick={closeMenu} aria-label="SIMPUL">
-              <Logo height={34} variant="horizontal" className="nav-brand-logo" />
+              <img
+                src="/simpul-horizontal.webp"
+                alt="SIMPUL"
+                className="nav-brand-logo"
+                style={{ height: '38px', width: 'auto', display: 'block', objectFit: 'contain' }}
+              />
             </Link>
             <button
               type="button"
@@ -141,26 +154,30 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
           <nav className="sidebar-links" aria-label="Menu utama">
             {user?.role === 'student' && (
               <>
-                <CollapsibleNavGroup label="Utama" icon="home" defaultOpen={true} collapsed={collapsed}>
+                <div className="sidebar-section">
+                  <div className="sidebar-section-heading">Utama</div>
                   {navLink('/', strings.nav.home, 'home', true)}
                   {navLink('/kating', 'Asisten Kating', katingIcon)}
                   {navLink('/map', strings.nav.map, 'radar')}
                   {navLink('/leaderboard', strings.nav.leaderboard, 'leaderboard')}
-                </CollapsibleNavGroup>
-                <CollapsibleNavGroup label="Kolaborasi" icon="groups" defaultOpen={true} collapsed={collapsed}>
+                </div>
+                <div className="sidebar-section">
+                  <div className="sidebar-section-heading">Kolaborasi</div>
                   {navLink('/party', strings.nav.party, 'group_add')}
                   {navLink('/communities', strings.nav.communities, 'forum')}
                   {navLink('/events', strings.nav.events, 'event')}
-                </CollapsibleNavGroup>
+                </div>
               </>
             )}
             {user?.role === 'organization' && (
               <>
-                <CollapsibleNavGroup label="Workspace" icon="home" defaultOpen={true} collapsed={collapsed}>
+                <div className="sidebar-section">
+                  <div className="sidebar-section-heading">Workspace</div>
                   {navLink('/', strings.nav.home, 'home', true)}
                   {navLink('/kating', 'Asisten Kating', katingIcon)}
-                </CollapsibleNavGroup>
-                <CollapsibleNavGroup label="Organisasi" icon="domain" defaultOpen={true} collapsed={collapsed}>
+                </div>
+                <div className="sidebar-section">
+                  <div className="sidebar-section-heading">Organisasi</div>
                   {primaryOrg ? (
                     <>
                       {navLink(`/orgs/${primaryOrg.id}/events`, 'Event & Workshop', 'event')}
@@ -174,38 +191,33 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
                       {navLink('/map', strings.nav.map, 'radar')}
                     </>
                   )}
-                </CollapsibleNavGroup>
+                </div>
               </>
             )}
             {user?.role === 'admin' && (
-              <CollapsibleNavGroup label="Platform" icon="admin_panel_settings" defaultOpen={true} collapsed={collapsed}>
+              <div className="sidebar-section">
+                <div className="sidebar-section-heading">Platform</div>
                 {navLink('/', strings.nav.home, 'home', true)}
                 {navLink('/map', strings.nav.map, 'radar')}
                 {navLink('/admin', strings.nav.admin, 'admin_panel_settings')}
-              </CollapsibleNavGroup>
+              </div>
             )}
           </nav>
 
           <div className="app-sidebar-footer">
             {user?.role === 'student' && (
-              <>
-                <form className="nav-search" role="search" onSubmit={handleSearch}>
-                  <Icon name="search" aria-hidden="true" />
-                  <input
-                    id="nav-search-group"
-                    name="q"
-                    type="search"
-                    aria-label="Cari study group"
-                    placeholder="Cari grup"
-                    value={searchTerm}
-                    onChange={(event) => setSearchTerm(event.target.value)}
-                  />
-                </form>
-                <div className="points-pill" title={`${user.total_points ?? 0} poin`}>
-                  <Icon name="stars" className="sidebar-link-icon" aria-hidden="true" />
-                  <span className="sidebar-link-label">{user.total_points ?? 0} pts</span>
-                </div>
-              </>
+              <form className="nav-search" role="search" onSubmit={handleSearch}>
+                <Icon name="search" aria-hidden="true" />
+                <input
+                  id="nav-search-group"
+                  name="q"
+                  type="search"
+                  aria-label="Cari study group"
+                  placeholder="Cari grup"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                />
+              </form>
             )}
             <div className="sidebar-footer-account">
               <Link
@@ -221,6 +233,11 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
                   <strong>{user?.name}</strong>
                   <small>{user?.email || user?.faculty || user?.role}</small>
                 </span>
+                {user?.role === 'student' && (
+                  <span className="points-badge" title={`${user.total_points ?? 0} poin`}>
+                    {user.total_points ?? 0} pts
+                  </span>
+                )}
               </Link>
               <button
                 type="button"
@@ -236,14 +253,14 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
           </div>
         </div>
       </aside>
-      {mobileOpen && (
-        <button
-          type="button"
-          className="app-sidebar-scrim"
-          aria-label="Tutup navigasi"
-          onClick={closeMenu}
-        />
-      )}
+      <button
+        type="button"
+        className={`app-sidebar-scrim${mobileOpen ? ' is-open' : ''}`}
+        aria-label="Tutup navigasi"
+        aria-hidden={!mobileOpen}
+        tabIndex={mobileOpen ? 0 : -1}
+        onClick={closeMenu}
+      />
     </>
   );
 }

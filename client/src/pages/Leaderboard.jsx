@@ -89,18 +89,17 @@ export default function Leaderboard() {
               </div>
               <span>{leaderboard.length} peserta</span>
             </div>
-            <div className="leaderboard-podium">
+            <div className={`leaderboard-podium${podium.length < 3 ? ' is-compact' : ''}`}>
               {podium.map((student, index) => {
                 const award = awards.find((a) => Number(a.rank_no) === index + 1 && a.period_ym === periodYm);
                 return (
                   <article className={`podium-card podium-${index + 1}`} key={student.user_id}>
-                    <span className="podium-medal" aria-hidden="true">{medals[index]}</span>
                     <div className="leaderboard-avatar podium-avatar">{student.name?.charAt(0).toUpperCase() || '?'}</div>
                     <span className="podium-rank">#{student.rank_no}</span>
                     <h3>{student.name}</h3>
-                    <p>{student.faculty || 'Mahasiswa ITB'}</p>
+                    <p>{student.faculty || 'Mahasiswa IPB'}</p>
                     <strong className="podium-points">{student.points} poin</strong>
-                    <p style={{ fontSize: '0.78rem', marginTop: '0.35rem', color: 'var(--muted)' }}>
+                    <p className="podium-prize">
                       Hadiah: {award?.prize_note || 'Ditentukan nanti'}
                     </p>
                     {student.user_id === user?.id && <span className="podium-you">Peringkatmu</span>}
