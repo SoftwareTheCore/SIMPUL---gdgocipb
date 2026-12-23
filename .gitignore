@@ -52,3 +52,6 @@ reference/kampus.jpg
 
 # Source image copies (frontend uses client/public/images)
 images/
+
+# Temporary Stitch HTML exports
+stitch_tmp/
