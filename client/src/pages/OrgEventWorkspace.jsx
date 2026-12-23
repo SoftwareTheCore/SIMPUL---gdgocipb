@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../api';
@@ -173,7 +174,7 @@ function QrGateScanner({ eventId, eventTitle, eventStatus, onCheckedIn }) {
           <video ref={videoRef} className="org-qr-video" autoPlay muted playsInline />
         ) : (
           <div className="org-qr-camera-placeholder">
-            <span className="material-symbols-outlined" aria-hidden="true">qr_code_scanner</span>
+            <Icon name="qr_code_scanner" aria-hidden="true" />
             <strong>Arahkan QR tiket peserta ke kamera</strong>
             <small>Gunakan kode tiket pribadi dari halaman detail event.</small>
           </div>
@@ -208,9 +209,7 @@ function QrGateScanner({ eventId, eventTitle, eventStatus, onCheckedIn }) {
       {feedback && (
         <div className={`org-qr-feedback ${feedback.type === 'success' ? 'is-success' : 'is-error'}`} role={feedback.type === 'success' ? 'status' : 'alert'}>
           <strong>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              {feedback.type === 'success' ? 'check_circle' : 'error'}
-            </span>
+            <Icon name={feedback.type === 'success' ? 'check_circle' : 'error'} aria-hidden="true" />
             {feedback.type === 'success' ? 'Check-in berhasil' : 'Check-in gagal'}
           </strong>
           <span>{feedback.type === 'success' ? feedback.attendee?.name : feedback.message}</span>
@@ -226,7 +225,7 @@ function QrGateScanner({ eventId, eventTitle, eventStatus, onCheckedIn }) {
       )}
 
       <label className="org-qr-image-upload" htmlFor="event-ticket-image">
-        <span className="material-symbols-outlined" aria-hidden="true">image</span>
+        <Icon name="image" aria-hidden="true" />
         Scan QR dari foto atau gambar
         <input
           id="event-ticket-image"

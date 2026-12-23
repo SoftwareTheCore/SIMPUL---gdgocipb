@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -135,7 +136,7 @@ function OpenPartyAttendance({ groupId, isMember, isCreator, checkedInAt, onChec
           </div>
           {checkedInAt ? (
             <div className="org-qr-feedback is-success" role="status">
-              <strong><span className="material-symbols-outlined" aria-hidden="true">check_circle</span> Kehadiran berhasil</strong>
+              <strong><Icon name="check_circle" aria-hidden="true" /> Kehadiran berhasil</strong>
               <span>{new Date(checkedInAt).toLocaleString('id-ID')}</span>
             </div>
           ) : (
@@ -199,9 +200,7 @@ function OpenPartyAttendance({ groupId, isMember, isCreator, checkedInAt, onChec
           {feedback && (
             <div className={`org-qr-feedback ${feedback.type === 'success' ? 'is-success' : 'is-error'}`} role={feedback.type === 'success' ? 'status' : 'alert'}>
               <strong>
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  {feedback.type === 'success' ? 'check_circle' : 'error'}
-                </span>
+                <Icon name={feedback.type === 'success' ? 'check_circle' : 'error'} aria-hidden="true" />
                 {feedback.type === 'success' ? 'Kehadiran terverifikasi' : 'Verifikasi gagal'}
               </strong>
               <span>{feedback.type === 'success' ? feedback.attendee?.name : feedback.message}</span>
@@ -211,7 +210,7 @@ function OpenPartyAttendance({ groupId, isMember, isCreator, checkedInAt, onChec
             </div>
           )}
           <label className="org-qr-image-upload" htmlFor="party-ticket-image">
-            <span className="material-symbols-outlined" aria-hidden="true">image</span>
+            <Icon name="image" aria-hidden="true" />
             Scan QR dari foto atau gambar
             <input
               id="party-ticket-image"

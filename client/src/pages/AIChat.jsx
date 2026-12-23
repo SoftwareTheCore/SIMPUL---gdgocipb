@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { BRAND } from '../config/brand';
@@ -139,7 +140,7 @@ export default function AIChat() {
               disabled={sending}
             />
             <button type="submit" className="btn-primary kating-chat-send" disabled={sending || !draft.trim()}>
-              <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              <Icon name="arrow_forward" aria-hidden="true" />
               Kirim
             </button>
           </form>

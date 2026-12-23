@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -193,7 +194,7 @@ export default function CommunityRoom() {
           <span className="community-prototype-status">Realtime WebSocket</span>
         </div>
         <Link to="/communities" className="btn-secondary">
-          <span className="material-symbols-outlined" aria-hidden="true">add</span>
+          <Icon name="add" aria-hidden="true" />
           Buat atau gabung channel
         </Link>
       </header>
@@ -208,11 +209,11 @@ export default function CommunityRoom() {
             </div>
           </div>
           <Link to="/communities" className="community-create-link">
-            <span className="material-symbols-outlined" aria-hidden="true">explore</span>
+            <Icon name="explore" aria-hidden="true" />
             Jelajahi komunitas
           </Link>
           <label className="community-directory-search" htmlFor="community-directory-search">
-            <span className="material-symbols-outlined" aria-hidden="true">search</span>
+            <Icon name="search" aria-hidden="true" />
             <input
               id="community-directory-search"
               name="q"
@@ -265,7 +266,7 @@ export default function CommunityRoom() {
 
           {latestBroadcast && (
             <div className="community-announcement">
-              <span className="material-symbols-outlined" aria-hidden="true">campaign</span>
+              <Icon name="campaign" aria-hidden="true" />
               <div>
                 <strong>Pengumuman terbaru · {latestBroadcast.author_name}</strong>
                 <p>{latestBroadcast.content}</p>

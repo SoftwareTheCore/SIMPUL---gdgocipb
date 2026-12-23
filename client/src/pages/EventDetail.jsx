@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
@@ -122,7 +123,7 @@ export default function EventDetail() {
       className="btn-secondary"
       style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '1rem', textDecoration: 'none' }}
     >
-      <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      <Icon name="arrow_back" aria-hidden="true" />
       Kembali ke beranda
     </Link>
   );
@@ -237,7 +238,7 @@ export default function EventDetail() {
                   </p>
                   {myApplication.checked_in_at ? (
                     <div className="org-qr-feedback is-success event-ticket-checkin-success" role="status">
-                      <strong><span className="material-symbols-outlined" aria-hidden="true">check_circle</span> Check-in berhasil</strong>
+                      <strong><Icon name="check_circle" aria-hidden="true" /> Check-in berhasil</strong>
                       <span>Kehadiranmu untuk {event.title} sudah tercatat.</span>
                       <small>{new Date(myApplication.checked_in_at).toLocaleString('id-ID')}</small>
                     </div>

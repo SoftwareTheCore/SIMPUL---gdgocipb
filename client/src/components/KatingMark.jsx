@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React from 'react';
 import './KatingMark.css';
 
@@ -10,7 +11,7 @@ export default function KatingMark({ size = 32, className = '' }) {
 
   return (
     <span className={`kating-mark ${className}`.trim()} style={style} aria-hidden="true">
-      <span className="material-symbols-outlined kating-mark-symbol">forum</span>
+      <Icon name="forum" className="kating-mark-symbol" />
       <span className="kating-mark-spark" />
     </span>
   );

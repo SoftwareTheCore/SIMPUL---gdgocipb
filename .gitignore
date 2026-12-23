@@ -46,3 +46,6 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .config/opencode/AGENTS.md
+reference/pixel-park-footer.md
+reference/reference.html
+reference/kampus.jpg

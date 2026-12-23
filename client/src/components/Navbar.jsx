@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -46,7 +47,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
       title={sidebarCollapsed ? label : undefined}
     >
       {typeof icon === 'string' ? (
-        <span className="material-symbols-outlined sidebar-link-icon" aria-hidden="true">{icon}</span>
+        <Icon name={icon} className="sidebar-link-icon" aria-hidden="true" />
       ) : icon}
       <span className="sidebar-link-label">{label}</span>
     </NavLink>
@@ -76,9 +77,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
             onClick={onToggleSidebar}
             title={sidebarCollapsed ? 'Buka sidebar' : 'Ciutkan sidebar'}
           >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              {sidebarCollapsed ? 'left_panel_open' : 'left_panel_close'}
-            </span>
+            <Icon name={sidebarCollapsed ? 'left_panel_open' : 'left_panel_close'} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -89,9 +88,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
             onClick={() => setMobileOpen((open) => !open)}
             title={mobileOpen ? 'Tutup navigasi' : 'Buka navigasi'}
           >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              {mobileOpen ? 'close' : 'menu'}
-            </span>
+            <Icon name={mobileOpen ? 'close' : 'menu'} aria-hidden="true" />
           </button>
         </div>
 
@@ -148,7 +145,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
             {user?.role === 'student' && (
               <>
                 <form className="nav-search" role="search" onSubmit={handleSearch}>
-                  <span className="material-symbols-outlined" aria-hidden="true">search</span>
+                  <Icon name="search" aria-hidden="true" />
                   <input
                     id="nav-search-group"
                     name="q"
@@ -160,7 +157,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
                   />
                 </form>
                 <div className="points-pill" title={`${user.total_points ?? 0} poin`}>
-                  <span className="material-symbols-outlined sidebar-link-icon" aria-hidden="true">stars</span>
+                  <Icon name="stars" className="sidebar-link-icon" aria-hidden="true" />
                   <span className="sidebar-link-label">{user.total_points ?? 0} pts</span>
                 </div>
               </>
@@ -172,7 +169,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
               title={sidebarCollapsed ? user?.name : undefined}
             >
               <span className="nav-avatar" aria-hidden="true">
-                {user?.avatar_data ? <img src={user.avatar_data} alt="" /> : user?.name?.trim().charAt(0).toUpperCase() || '?'}
+                {user?.avatar_data ? <img src={user.avatar_data} alt="" width="36" height="36" /> : user?.name?.trim().charAt(0).toUpperCase() || '?'}
               </span>
               <span className="nav-profile-copy">
                 <strong>{user?.name}</strong>
@@ -186,7 +183,7 @@ export default function Navbar({ sidebarCollapsed = false, onToggleSidebar = () 
               aria-label={strings.nav.logout}
               title={sidebarCollapsed ? strings.nav.logout : undefined}
             >
-              <span className="material-symbols-outlined sidebar-link-icon" aria-hidden="true">logout</span>
+              <Icon name="logout" className="sidebar-link-icon" aria-hidden="true" />
               <span className="sidebar-link-label">{strings.nav.logout}</span>
             </button>
           </div>

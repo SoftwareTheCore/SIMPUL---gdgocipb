@@ -122,7 +122,7 @@ export default function Profile() {
       <section className="profile-hero">
         <div className="profile-identity">
           <div className="profile-avatar-large">
-            {avatarSource ? <img src={avatarSource} alt="" /> : user.name?.trim().charAt(0).toUpperCase() || '?'}
+            {avatarSource ? <img src={avatarSource} alt="" width="96" height="96" /> : user.name?.trim().charAt(0).toUpperCase() || '?'}
           </div>
           <div className="profile-identity-copy">
             <span className="profile-status"><span aria-hidden="true">●</span> {roleLabels[user.role] || user.role}</span>

@@ -1,7 +1,11 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AuthProvider } from './auth/AuthContext';
+
+gsap.registerPlugin(ScrollTrigger);
 import ProtectedRoute, { StudentRoute, VerifiedOrgRoute } from './auth/ProtectedRoute';
 import Navbar from './components/Navbar';
 import { useAuth } from './auth/AuthContext';
@@ -55,13 +59,11 @@ function SmoothScrollManager() {
       smoothWheel: true,
     });
     lenisRef.current = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
 
-    let rafId = 0;
-    const raf = (time) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-    rafId = window.requestAnimationFrame(raf);
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     const handleAnchorClick = (e) => {
       const link = e.target.closest('a[href^="#"]');
@@ -78,7 +80,7 @@ function SmoothScrollManager() {
 
     return () => {
       document.removeEventListener('click', handleAnchorClick);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };

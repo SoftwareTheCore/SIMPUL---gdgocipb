@@ -36,7 +36,7 @@ export default function PublicProfile() {
       <div className="profile-card">
         <div className="profile-header">
           <div className="avatar-circle">
-            {user.avatar_data ? <img src={user.avatar_data} alt="" /> : user.name.charAt(0).toUpperCase()}
+            {user.avatar_data ? <img src={user.avatar_data} alt="" width="64" height="64" /> : user.name.charAt(0).toUpperCase()}
           </div>
           <div>
             <h2>{user.name}</h2>
