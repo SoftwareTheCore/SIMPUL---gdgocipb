@@ -265,7 +265,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 10px 30px rgba(28, 25, 23, 0.055);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .direct-chat-sidebar {
@@ -369,7 +369,7 @@
   min-height: 0;
   padding: 20px;
   background:
-    linear-gradient(rgba(247, 246, 244, 0.68), rgba(247, 246, 244, 0.68));
+    linear-gradient(color-mix(in srgb, var(--surface-container-low) 68%, transparent), color-mix(in srgb, var(--surface-container-low) 68%, transparent));
 }
 
 .direct-chat-avatar {

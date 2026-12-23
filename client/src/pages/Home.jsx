@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -182,21 +183,21 @@ export default function Home() {
           </div>
           <div className="org-executive-actions">
             <button type="button" className="btn-secondary" onClick={() => exportOrganizationReport(organizationAnalytics)} disabled={!organizationAnalytics.length}>
-              <span className="material-symbols-outlined" aria-hidden="true">download</span>
+              <Icon name="download" aria-hidden="true" />
               Ekspor laporan
             </button>
             <button type="button" className="btn-secondary" onClick={fetchHomeData}>
-              <span className="material-symbols-outlined" aria-hidden="true">refresh</span>
+              <Icon name="refresh" aria-hidden="true" />
               Perbarui data
             </button>
             {orgs[0] ? (
               <Link to={`/orgs/${orgs[0].id}/manage`} className="btn-primary">
-                <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                <Icon name="add" aria-hidden="true" />
                 Publikasikan event
               </Link>
             ) : (
               <Link to="/orgs/new" className="btn-primary">
-                <span className="material-symbols-outlined" aria-hidden="true">add</span>
+                <Icon name="add" aria-hidden="true" />
                 Daftarkan organisasi
               </Link>
             )}
@@ -213,22 +214,22 @@ export default function Home() {
           <>
             <section className="org-executive-kpis" aria-label="Metrik organisasi">
               <article className="org-executive-kpi">
-                <div><span>Total pendaftar</span><i><span className="material-symbols-outlined" aria-hidden="true">trending_up</span></i></div>
+                <div><span>Total pendaftar</span><i><Icon name="trending_up" aria-hidden="true" /></i></div>
                 <strong>{organizationSummary.applications}</strong>
                 <small>Akumulasi aplikasi event</small>
               </article>
               <article className="org-executive-kpi">
-                <div><span>Menunggu review</span><i><span className="material-symbols-outlined" aria-hidden="true">schedule</span></i></div>
+                <div><span>Menunggu review</span><i><Icon name="schedule" aria-hidden="true" /></i></div>
                 <strong>{organizationSummary.pending}</strong>
                 <small>Perlu tindak lanjut</small>
               </article>
               <article className="org-executive-kpi">
-                <div><span>Peserta diterima</span><i><span className="material-symbols-outlined" aria-hidden="true">check_circle</span></i></div>
+                <div><span>Peserta diterima</span><i><Icon name="check_circle" aria-hidden="true" /></i></div>
                 <strong>{organizationSummary.accepted}</strong>
                 <small>{acceptanceRate}% dari seluruh pendaftar</small>
               </article>
               <article className="org-executive-kpi">
-                <div><span>Event dipublikasi</span><i><span className="material-symbols-outlined" aria-hidden="true">event</span></i></div>
+                <div><span>Event dipublikasi</span><i><Icon name="event" aria-hidden="true" /></i></div>
                 <strong>{organizationSummary.events}</strong>
                 <small>{upcomingEvents.length} event mendatang</small>
               </article>
@@ -442,7 +443,7 @@ export default function Home() {
         </div>
         <div className="home-quick-actions">
           <Link to="/groups/new" className="btn-primary">
-            <span className="material-symbols-outlined" aria-hidden="true">add</span>
+            <Icon name="add" aria-hidden="true" />
             Buka study group
           </Link>
           <Link to="/map" className="btn-secondary">Cari spot belajar</Link>
@@ -456,7 +457,7 @@ export default function Home() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div>
                   <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span className="material-symbols-outlined" aria-hidden="true">domain</span>
+                    <Icon name="domain" aria-hidden="true" />
                     {org.name}
                     <span className={`status-badge status-${org.status}`}>
                       {org.status === 'pending' ? 'Menunggu' : 'Terverifikasi'}
@@ -574,7 +575,7 @@ export default function Home() {
         </div>
         {!homeData?.myCommunities?.length ? (
           <div className="home-chat-empty">
-            <span className="material-symbols-outlined" aria-hidden="true">forum</span>
+            <Icon name="forum" aria-hidden="true" />
             <p>Kamu belum bergabung dengan komunitas.</p>
             <Link to="/communities" className="btn-secondary">Jelajahi komunitas</Link>
           </div>

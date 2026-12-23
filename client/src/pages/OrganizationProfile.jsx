@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo';
@@ -70,7 +71,7 @@ export default function OrganizationProfile() {
         <section className="organization-profile-hero">
           <div className="organization-profile-hero-copy">
             <span className="organization-profile-eyebrow">
-              <span className="material-symbols-outlined" aria-hidden="true">domain</span>
+              <Icon name="domain" aria-hidden="true" />
               Untuk organisasi dan lembaga kampus
             </span>
             <h1>Fokus membangun komunitas. Operasional jadi lebih tertata.</h1>
@@ -81,19 +82,19 @@ export default function OrganizationProfile() {
             <div className="organization-profile-actions">
               <Link to="/register?role=organization" className="organization-profile-register">
                 Buat akun organisasi
-                <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                <Icon name="arrow_forward" aria-hidden="true" />
               </Link>
               <Link to="/login" className="organization-profile-secondary">Sudah punya akun? Masuk</Link>
             </div>
             <div className="organization-profile-note">
-              <span className="material-symbols-outlined" aria-hidden="true">info</span>
+              <Icon name="info" aria-hidden="true" />
               Fitur pengelolaan organisasi tersedia setelah profil disetujui admin.
             </div>
           </div>
 
           <aside className="organization-profile-preview" aria-label="Contoh ringkasan workspace organisasi">
             <div className="organization-profile-preview-heading">
-              <span className="organization-profile-preview-icon material-symbols-outlined" aria-hidden="true">domain</span>
+              <Icon name="domain" className="organization-profile-preview-icon" aria-hidden="true" />
               <div>
                 <span className="organization-profile-preview-kicker">Workspace organisasi</span>
                 <h2>Semua aktivitas dalam satu tempat</h2>
@@ -104,9 +105,9 @@ export default function OrganizationProfile() {
               <article><strong>Komunitas</strong><span>Anggota &amp; pengumuman</span></article>
             </div>
             <div className="organization-profile-preview-list">
-              <div><span className="material-symbols-outlined" aria-hidden="true">confirmation_number</span><span>Kelola pendaftaran dan tiket QR</span><span className="material-symbols-outlined" aria-hidden="true">check_circle</span></div>
-              <div><span className="material-symbols-outlined" aria-hidden="true">groups</span><span>Jangkau mahasiswa lintas kampus</span><span className="material-symbols-outlined" aria-hidden="true">check_circle</span></div>
-              <div><span className="material-symbols-outlined" aria-hidden="true">handshake</span><span>Buka peluang kolaborasi</span><span className="material-symbols-outlined" aria-hidden="true">check_circle</span></div>
+              <div><Icon name="confirmation_number" aria-hidden="true" /><span>Kelola pendaftaran dan tiket QR</span><Icon name="check_circle" aria-hidden="true" /></div>
+              <div><Icon name="groups" aria-hidden="true" /><span>Jangkau mahasiswa lintas kampus</span><Icon name="check_circle" aria-hidden="true" /></div>
+              <div><Icon name="handshake" aria-hidden="true" /><span>Buka peluang kolaborasi</span><Icon name="check_circle" aria-hidden="true" /></div>
             </div>
             <div className="organization-profile-preview-footer">
               <span className="organization-profile-status-dot" />
@@ -124,7 +125,7 @@ export default function OrganizationProfile() {
           <div className="organization-profile-feature-grid">
             {features.map((feature) => (
               <article className="organization-profile-feature-card" key={feature.title}>
-                <span className="material-symbols-outlined" aria-hidden="true">{feature.icon}</span>
+                <Icon name={feature.icon} aria-hidden="true" />
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
               </article>
@@ -156,7 +157,7 @@ export default function OrganizationProfile() {
           </div>
           <Link to="/register?role=organization" className="organization-profile-register">
             Daftar sebagai organisasi
-            <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            <Icon name="arrow_forward" aria-hidden="true" />
           </Link>
         </section>
       </main>

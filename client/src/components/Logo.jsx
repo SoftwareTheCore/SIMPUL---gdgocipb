@@ -8,7 +8,12 @@ export default function Logo({
   alt = BRAND.name,
 }) {
   const isMark = variant === 'mark';
-  const src = isMark ? '/logo-simpul-compact.webp' : '/simpul-logo.png';
+  const isOnDark = variant === 'onDark';
+  const src = isMark
+    ? '/logo-simpul-compact.webp'
+    : isOnDark
+      ? '/SIMPUL_logo_white.png'
+      : '/SIMPUL_bgremover.png';
 
   return (
     <img
@@ -22,7 +27,7 @@ export default function Logo({
         display: 'block',
         objectFit: 'contain',
       }}
-      className={`logo-img ${className}`}
+      className={`logo-img${isOnDark ? ' logo-img--white' : ''} ${className}`.trim()}
     />
   );
 }

@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -199,13 +200,19 @@ export default function Register() {
 
       <main className="rc-shell">
         <div className="rc-card">
-          {/* Left Brand Panel (SignIn6 split pattern) */}
+                    {/* Left Brand Panel (SignIn6 split pattern) */}
           <div className="rc-brand-panel">
+            <img
+              className="rc-brand-bg"
+              src="/images/hero-kampus-ipb.webp"
+              alt=""
+              aria-hidden="true"
+            />
             <Link to="/" className="rc-panel-logo-wrap" aria-label="SIMPUL">
               <img
-                className="rc-auth-logo"
-                src="/logo-simpul-compact.webp"
-                alt=""
+                className="rc-auth-logo rc-auth-logo-light"
+                src="/images/logo-simpul.webp"
+                alt="SIMPUL"
                 width="44"
                 height="44"
               />
@@ -231,14 +238,14 @@ export default function Register() {
           <div className="rc-form-panel">
             <div className="rc-form-topbar">
               <Link to="/" className="rc-back-button">
-                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <Icon name="arrow_back" aria-hidden="true" />
                 Kembali
               </Link>
               <Link to="/" className="rc-mobile-logo" aria-label="SIMPUL">
                 <img
                   className="rc-auth-logo"
-                  src="/logo-simpul-compact.webp"
-                  alt=""
+                  src="/images/logo-simpul.webp"
+                  alt="SIMPUL"
                   width="44"
                   height="44"
                 />
@@ -258,46 +265,46 @@ export default function Register() {
 
             {error && (
               <div className="rc-error-banner">
-                <span className="material-symbols-outlined" aria-hidden="true">error</span>
+                <Icon name="error" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="rc-form">
-                {/* Full Name */}
-                <div className="rc-form-field">
-                  <label className="rc-label" htmlFor="name">Nama Lengkap</label>
-                  <div className="rc-input-wrapper">
-                    <span className="material-symbols-outlined rc-input-icon">person</span>
-                    <input
-                      id="name"
-                      type="text"
-                      required
-                      placeholder="e.g. Farrel Arkan"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="rc-input"
-                    />
+                        <form onSubmit={handleSubmit} className="rc-form">
+                                {/* Full Name & Email Kampus */}
+                <div className="rc-form-grid-2">
+                  <div className="rc-form-field">
+                    <label className="rc-label" htmlFor="name">Nama Lengkap</label>
+                    <div className="rc-input-wrapper">
+                      <Icon name="person" className="rc-input-icon" />
+                      <input
+                        id="name"
+                        type="text"
+                        required
+                        placeholder="e.g. Farrel Arkan"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="rc-input"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Email Kampus */}
-                <div className="rc-form-field">
-                  <label className="rc-label" htmlFor="email">
-                    <span>Email Kampus Resmi</span>
-                    <span className="rc-label-hint">Gunakan email dari kampus Anda</span>
-                  </label>
-                  <div className="rc-input-wrapper">
-                    <span className="material-symbols-outlined rc-input-icon">badge</span>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      placeholder="nama@kampus.ac.id"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="rc-input"
-                    />
+                  <div className="rc-form-field">
+                    <label className="rc-label" htmlFor="email">
+                      <span>Email Kampus Resmi</span>
+                    </label>
+                    <div className="rc-input-wrapper">
+                      <Icon name="badge" className="rc-input-icon" />
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        placeholder="nama@kampus.ac.id"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="rc-input"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -320,7 +327,7 @@ export default function Register() {
                           <option key={code} value={code}>{details.label}</option>
                         ))}
                       </select>
-                      <span className="material-symbols-outlined rc-select-arrow">expand_more</span>
+                      <Icon name="expand_more" className="rc-select-arrow" />
                     </div>
                   </div>
 
@@ -350,7 +357,7 @@ export default function Register() {
                             <option key={program.value} value={program.value}>{program.label}</option>
                           ))}
                         </select>
-                        <span className="material-symbols-outlined rc-select-arrow">expand_more</span>
+                        <Icon name="expand_more" className="rc-select-arrow" />
                       </div>
                     )}
                   </div>
@@ -384,7 +391,7 @@ export default function Register() {
                       <option value="student">Mahasiswa</option>
                       <option value="organization">Organisasi / Lembaga Kampus</option>
                     </select>
-                    <span className="material-symbols-outlined rc-select-arrow">expand_more</span>
+                    <Icon name="expand_more" className="rc-select-arrow" />
                   </div>
                 </div>
 
@@ -392,7 +399,7 @@ export default function Register() {
                   <div className="rc-form-field">
                     <label className="rc-label" htmlFor="organizationName">Nama Organisasi</label>
                     <div className="rc-input-wrapper">
-                      <span className="material-symbols-outlined rc-input-icon">groups</span>
+                      <Icon name="groups" className="rc-input-icon" />
                       <input
                         id="organizationName"
                         type="text"
@@ -413,7 +420,7 @@ export default function Register() {
                     <span className="rc-label-hint">Minimal 8 karakter</span>
                   </div>
                   <div className="rc-input-wrapper">
-                    <span className="material-symbols-outlined rc-input-icon">lock</span>
+                    <Icon name="lock" className="rc-input-icon" />
                     <input
                       id="password"
                       type={showPassword ? 'text' : 'password'}
@@ -430,9 +437,7 @@ export default function Register() {
                       className="rc-eye-btn"
                       onClick={() => setShowPassword(!showPassword)}
                     >
-                      <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
-                        {showPassword ? 'visibility_off' : 'visibility'}
-                      </span>
+                      <Icon name={showPassword ? 'visibility_off' : 'visibility'} style={{ fontSize: '20px' }} />
                     </button>
                   </div>
 
@@ -465,20 +470,20 @@ export default function Register() {
                   </label>
                 </div>
 
-                <button
+                                              <button
                   type="submit"
                   disabled={submitting}
                   className={`rc-submit-btn ${submitting ? 'rc-submit-submitting' : ''}`}
                 >
                   {submitting ? (
                     <>
-                      <span className="material-symbols-outlined rc-spin" aria-hidden="true">sync</span>
+                      <Icon name="sync" className="rc-spin" aria-hidden="true" />
                       <span>Membuat Akun...</span>
                     </>
                   ) : (
                     <>
                       <span>Buat Akun SIMPUL</span>
-                      <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                      <Icon name="arrow_forward" aria-hidden="true" />
                     </>
                   )}
                 </button>
@@ -499,370 +504,276 @@ export default function Register() {
 
 const css = `
 .register-custom-container {
+  --rc-ease: var(--ease-out);
   min-height: 100vh;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background-color: #f7f6f4;
-  color: #1c1917;
+  padding: 16px;
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-family);
   font-size: 14px;
   line-height: 22px;
   -webkit-font-smoothing: antialiased;
 }
-.register-custom-container * {
-  box-sizing: border-box;
+@media (min-width: 1024px) {
+  .register-custom-container {
+    padding: 20px 24px;
+  }
 }
-.register-custom-container .material-symbols-outlined {
-  font-size: 18px;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
-}
+.register-custom-container * { box-sizing: border-box; }
+.register-custom-container .material-symbols-outlined { font-size: 18px; }
 
 .rc-shell {
   width: 100%;
-  max-width: 960px;
+  max-width: 1200px;
+  margin: auto;
 }
-
 .rc-card {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  height: auto;
+  background-color: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 20px 50px rgba(11, 13, 18, 0.08);
   overflow: hidden;
-  border: 1px solid rgba(28, 25, 23, 0.08);
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .rc-card {
-    grid-template-columns: 0.85fr 1.15fr;
+    grid-template-columns: 38% 62%;
   }
 }
 
-/* Left Brand Panel */
 .rc-brand-panel {
-  display: none;
+  position: relative;
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px;
-  background: linear-gradient(180deg, #c2410c 0%, #0d3266 100%);
-  color: #ffffff;
+  height: 200px;
+  padding: 20px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  overflow: hidden;
+  isolation: isolate;
 }
-@media (min-width: 768px) {
+.rc-brand-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
   .rc-brand-panel {
-    display: flex;
+    height: auto;
+    padding: 36px;
   }
 }
-.rc-panel-logo-wrap {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  text-decoration: none;
+.rc-panel-logo-wrap { display: inline-flex; width: fit-content; align-items: center; text-decoration: none; }
+.rc-auth-logo { display: block; width: 40px; height: 40px; object-fit: contain; }
+@media (min-width: 1024px) {
+  .rc-auth-logo { width: 44px; height: 44px; }
 }
-.rc-auth-logo {
-  display: block;
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-}
+.rc-auth-logo-light { filter: brightness(0) invert(1); }
 .rc-panel-headline {
   margin: auto 0 0;
-  max-width: 16ch;
-  font-size: 26px;
+  max-width: 22ch;
+  font-size: 20px;
   line-height: 1.15;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  color: var(--on-primary);
 }
-.rc-panel-proof {
-  margin-top: 32px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+@media (min-width: 1024px) {
+  .rc-panel-headline {
+    max-width: 18ch;
+    font-size: clamp(28px, 2.6vw, 36px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
 }
-.rc-proof-avatars {
-  display: flex;
+.rc-panel-proof { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+@media (min-width: 1024px) {
+  .rc-panel-proof { margin-top: 28px; gap: 12px; }
 }
+.rc-proof-avatars { display: flex; }
 .rc-proof-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  background-color: #ffffff;
-  color: #c2410c;
-  border: 2px solid #c2410c;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background-color: var(--on-primary);
+  color: var(--primary);
+  border: 2px solid color-mix(in srgb, var(--on-primary) 70%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   margin-left: -8px;
 }
-.rc-proof-avatar:first-child {
-  margin-left: 0;
+@media (min-width: 1024px) {
+  .rc-proof-avatar { width: 30px; height: 30px; font-size: 11px; }
 }
-.rc-proof-text {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
-}
+.rc-proof-avatar:first-child { margin-left: 0; }
+.rc-proof-text { font-size: 12px; color: color-mix(in srgb, var(--on-primary) 88%, transparent); }
 
-/* Right Form Panel */
 .rc-form-panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
-  padding: 32px;
-}
-.rc-form-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  padding: 20px;
+  min-width: 0;
 }
+@media (min-width: 1024px) {
+  .rc-form-panel {
+    gap: 14px;
+    padding: 24px 36px;
+  }
+}
+.rc-form-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rc-back-button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 0.75rem;
+  gap: 6px;
+  padding: 4px 10px;
+  margin-left: -10px;
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
+  transition: color 180ms var(--rc-ease), background-color 180ms var(--rc-ease);
 }
-.rc-back-button .material-symbols-outlined {
-  font-size: 18px;
-}
-.rc-back-button:hover {
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-.rc-back-button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-.rc-mobile-logo {
-  display: inline-flex;
-  width: fit-content;
-  text-decoration: none;
-}
-@media (min-width: 768px) {
-  .rc-mobile-logo {
-    display: none;
-  }
-}
-.rc-form-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.rc-back-button:hover { color: var(--primary); background-color: var(--primary-soft); }
+.rc-back-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rc-mobile-logo { display: none; }
+
+.rc-form-header { display: flex; flex-direction: column; gap: 4px; }
 .rc-card-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: #1c1917;
+  color: var(--text);
 }
-.rc-card-desc {
-  margin: 0;
-  font-size: 13px;
-  color: #57534e;
-  line-height: 20px;
-}
+.rc-card-desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 20px; }
 
 .rc-error-banner {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
-  background-color: #fef2f2;
-  color: #dc2626;
-  border: 1px solid rgba(220, 38, 38, 0.16);
-  border-radius: 8px;
+  padding: 10px 14px;
+  background-color: var(--error-container);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+  border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 500;
 }
 
-.rc-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.rc-form-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-@media (min-width: 600px) {
-  .rc-form-grid-2 { grid-template-columns: 1fr 1fr; }
-}
-
-.rc-form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.rc-form { display: flex; flex-direction: column; gap: 11px; }
+.rc-form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 11px; }
+@media (min-width: 600px) { .rc-form-grid-2 { grid-template-columns: 1fr 1fr; } }
+.rc-form-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rc-label {
   font-size: 13px;
   font-weight: 500;
-  color: #1c1917;
+  color: var(--text);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.rc-label-hint {
-  font-size: 12px;
-  color: #78716c;
-  font-weight: 400;
-}
-.rc-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.rc-input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.rc-input-icon {
-  position: absolute;
-  left: 12px;
-  color: #78716c;
-  pointer-events: none;
-}
-.rc-input {
+.rc-label-hint { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+.rc-label-row { display: flex; justify-content: space-between; align-items: center; }
+.rc-input-wrapper { position: relative; display: flex; align-items: center; }
+.rc-input-icon { position: absolute; left: 14px; color: var(--text-muted); pointer-events: none; }
+.rc-input, .rc-select {
   width: 100%;
-  height: 44px;
-  padding: 0 12px 0 40px;
-  border-radius: 8px;
-  background-color: #f7f6f4;
-  border: 1px solid rgba(28, 25, 23, 0.09);
-  color: #1c1917;
+  height: 40px;
+  border-radius: var(--radius-default);
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--border-light);
+  color: var(--text);
   font-size: 14px;
   font-family: inherit;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 180ms var(--rc-ease), border-color 180ms var(--rc-ease);
 }
-.rc-input-plain {
-  padding-left: 12px;
-}
-.rc-password-input {
-  padding-right: 48px;
-}
-.rc-input:focus {
+.rc-input { padding: 0 14px 0 40px; }
+.rc-input-plain { padding-left: 14px; }
+.rc-password-input { padding-right: 46px; }
+.rc-select { padding: 0 34px 0 14px; appearance: none; cursor: pointer; }
+.rc-input:hover, .rc-select:hover { border-color: var(--border); }
+.rc-input:focus, .rc-select:focus {
   outline: none;
-  background-color: #ffffff;
-  border-color: #c2410c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+  background-color: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
-
-.rc-select-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.rc-select {
-  width: 100%;
-  height: 44px;
-  padding: 0 32px 0 12px;
-  border-radius: 8px;
-  background-color: #f7f6f4;
-  border: 1px solid rgba(28, 25, 23, 0.09);
-  color: #1c1917;
-  font-size: 14px;
-  font-family: inherit;
-  appearance: none;
-  cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rc-select:focus {
-  outline: none;
-  background-color: #ffffff;
-  border-color: #c2410c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
-}
-.rc-select-arrow {
-  position: absolute;
-  right: 10px;
-  color: #78716c;
-  pointer-events: none;
-}
+.rc-select-wrapper { position: relative; display: flex; align-items: center; }
+.rc-select-arrow { position: absolute; right: 10px; color: var(--text-muted); pointer-events: none; }
 
 .rc-eye-btn {
   position: absolute;
-  right: 12px;
+  right: 10px;
   background: transparent;
   border: none;
-  color: #78716c;
+  color: var(--muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 6px;
+  border-radius: var(--radius-full);
+  transition: color 180ms var(--rc-ease), background-color 180ms var(--rc-ease);
 }
-.rc-eye-btn:hover {
-  color: #1c1917;
-}
+.rc-eye-btn:hover { color: var(--text); background-color: var(--surface-container); }
 
-.rc-strength-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 4px;
-}
-.rc-strength-bars {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  height: 4px;
-}
+.rc-strength-wrap { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+.rc-strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 4px; }
 .rc-strength-bar {
-  background-color: #e4e8f0;
-  border-radius: 9999px;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--surface-container-high);
+  border-radius: var(--radius-full);
+  transition: background-color 180ms var(--rc-ease);
 }
-.bar-active {
-  background-color: #16a34a;
-}
+.bar-active { background-color: var(--secondary); }
 .rc-strength-text {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-  color: #57534e;
+  font-size: 11px;
+  color: var(--muted);
 }
 
-.rc-terms-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 4px;
-}
+.rc-terms-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 2px; }
 .rc-checkbox {
   width: 16px;
   height: 16px;
-  margin-top: 3px;
-  accent-color: #c2410c;
+  margin-top: 2px;
+  accent-color: var(--primary);
   cursor: pointer;
   flex-shrink: 0;
 }
-.rc-terms-label {
-  font-size: 13px;
-  color: #57534e;
-  line-height: 20px;
-  cursor: pointer;
-}
+.rc-terms-label { font-size: 12px; color: var(--muted); line-height: 1.45; cursor: pointer; }
 
 .rc-submit-btn {
   width: 100%;
-  margin-top: 4px;
-  height: 44px;
-  border-radius: 8px;
-  background-color: #c2410c;
-  color: #ffffff;
+  margin-top: 2px;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  color: var(--on-primary);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: inherit;
   border: none;
   display: flex;
@@ -870,38 +781,23 @@ const css = `
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 180ms var(--rc-ease), opacity 180ms var(--rc-ease);
 }
-.rc-submit-btn:hover {
-  background-color: #0d3266;
-}
-.rc-submit-btn:active {
-  transform: scale(0.98);
-}
-.rc-submit-submitting {
-  opacity: 0.8;
-}
-.rc-spin {
-  animation: rc-spin-anim 1s linear infinite;
-}
+.rc-submit-btn:hover { background-color: var(--primary-hover); }
+.rc-submit-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rc-submit-submitting { opacity: 0.8; }
+.rc-spin { animation: rc-spin-anim 1s linear infinite; }
 @keyframes rc-spin-anim {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.rc-footer-prompt {
-  margin: 0;
-  text-align: center;
-  font-size: 13px;
-  color: #57534e;
-}
+.rc-footer-prompt { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
 .rc-login-link {
-  font-weight: 500;
-  color: #c2410c;
+  font-weight: 600;
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.rc-login-link:hover {
-  color: #c2410c;
-}
+.rc-login-link:hover { color: var(--primary-hover); }
 `;

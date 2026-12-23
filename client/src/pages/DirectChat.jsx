@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -150,11 +151,11 @@ export default function DirectChat() {
       <section className="direct-chat-panel" aria-label="Pesan langsung">
         <aside className="direct-chat-sidebar">
           <Link to="/communities" className="direct-chat-back">
-            <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <Icon name="arrow_back" aria-hidden="true" />
             Kembali ke komunitas
           </Link>
           <label className="direct-chat-search" htmlFor="direct-chat-search">
-            <span className="material-symbols-outlined" aria-hidden="true">search</span>
+            <Icon name="search" aria-hidden="true" />
             <input
               id="direct-chat-search"
               name="q"
@@ -237,7 +238,7 @@ export default function DirectChat() {
               disabled={sending || !selectedId}
             />
             <button type="submit" className="btn-primary kating-chat-send" disabled={sending || !draft.trim() || !selectedId}>
-              <span className="material-symbols-outlined" aria-hidden="true">send</span>
+              <Icon name="send" aria-hidden="true" />
               <span className="kating-chat-send-label">Kirim</span>
             </button>
           </form>

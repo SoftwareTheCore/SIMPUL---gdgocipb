@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -59,13 +60,19 @@ export default function Login() {
 
       <main className="lc-shell">
         <div className="lc-card">
-          {/* Left Brand Panel (SignIn6 split pattern) */}
+                    {/* Left Brand Panel (SignIn6 split pattern) */}
           <div className="lc-brand-panel">
+            <img
+              className="lc-brand-bg"
+              src="/images/hero-kampus-ipb.webp"
+              alt=""
+              aria-hidden="true"
+            />
             <Link to="/" className="lc-panel-logo-wrap" aria-label="SIMPUL">
               <img
-                className="lc-auth-logo"
-                src="/logo-simpul-compact.webp"
-                alt=""
+                className="lc-auth-logo lc-auth-logo-light"
+                src="/images/logo-simpul.webp"
+                alt="SIMPUL"
                 width="44"
                 height="44"
               />
@@ -93,14 +100,14 @@ export default function Login() {
           <div className="lc-form-panel">
             <div className="lc-form-topbar">
               <Link to="/" className="lc-back-button">
-                <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                <Icon name="arrow_back" aria-hidden="true" />
                 Kembali
               </Link>
               <Link to="/" className="lc-mobile-logo" aria-label="SIMPUL">
                 <img
                   className="lc-auth-logo"
-                  src="/logo-simpul-compact.webp"
-                  alt=""
+                  src="/images/logo-simpul.webp"
+                  alt="SIMPUL"
                   width="44"
                   height="44"
                 />
@@ -116,7 +123,7 @@ export default function Login() {
 
             {error && (
               <div className="lc-error-banner">
-                <span className="material-symbols-outlined" aria-hidden="true">error</span>
+                <Icon name="error" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
@@ -125,7 +132,7 @@ export default function Login() {
               <div className="lc-form-field">
                 <label className="lc-label" htmlFor="campus-identity">Email kampus</label>
                 <div className="lc-input-wrapper">
-                  <span className="material-symbols-outlined lc-input-icon" aria-hidden="true">mail</span>
+                  <Icon name="mail" className="lc-input-icon" aria-hidden="true" />
                   <input
                     id="campus-identity"
                     className={`lc-input ${highlightInputs ? 'lc-input-highlight' : ''}`}
@@ -144,7 +151,7 @@ export default function Login() {
                   <label className="lc-label" htmlFor="campus-password">Kata sandi</label>
                 </div>
                 <div className="lc-input-wrapper">
-                  <span className="material-symbols-outlined lc-input-icon" aria-hidden="true">lock</span>
+                  <Icon name="lock" className="lc-input-icon" aria-hidden="true" />
                   <input
                     id="campus-password"
                     className={`lc-input lc-password-input ${highlightInputs ? 'lc-input-highlight' : ''}`}
@@ -161,9 +168,7 @@ export default function Login() {
                     className="lc-eye-btn"
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    <span className="material-symbols-outlined" aria-hidden="true">
-                      {showPassword ? 'visibility_off' : 'visibility'}
-                    </span>
+                    <Icon name={showPassword ? 'visibility_off' : 'visibility'} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -175,13 +180,13 @@ export default function Login() {
               >
                 {submitting ? (
                   <>
-                    <span className="material-symbols-outlined lc-spin" aria-hidden="true">sync</span>
+                    <Icon name="sync" className="lc-spin" aria-hidden="true" />
                     <span>Memeriksa akun...</span>
                   </>
                 ) : (
                   <>
                     <span>Masuk ke Workspace</span>
-                    <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                    <Icon name="arrow_forward" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -199,14 +204,13 @@ export default function Login() {
                 className="lc-persona-item"
                 onClick={() => applyPersona('mikail@simpul.test', 'Password123!')}
               >
-                <div className="lc-persona-left">
-                  <div className="lc-persona-avatar">MK</div>
-                  <div className="lc-persona-info">
-                    <span className="lc-persona-name">Mikail (Mahasiswa)</span>
-                    <span className="lc-persona-role">STEI · mikail@simpul.test</span>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
+                <span className="lc-persona-avatar">MK</span>
+                <span className="lc-persona-info">
+                  <span className="lc-persona-name">Mikail</span>
+                  <span className="lc-persona-role">Mahasiswa · STEI</span>
+                  <span className="lc-persona-email">mikail@simpul.test</span>
+                </span>
+                <Icon name="login" className="lc-persona-arrow" aria-hidden="true" />
               </button>
 
               <button
@@ -214,14 +218,13 @@ export default function Login() {
                 className="lc-persona-item"
                 onClick={() => applyPersona('hima@simpul.test', 'Password123!')}
               >
-                <div className="lc-persona-left">
-                  <div className="lc-persona-avatar">HM</div>
-                  <div className="lc-persona-info">
-                    <span className="lc-persona-name">HMIF ITB (Organisasi)</span>
-                    <span className="lc-persona-role">Organisasi · hima@simpul.test</span>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
+                <span className="lc-persona-avatar">HM</span>
+                <span className="lc-persona-info">
+                  <span className="lc-persona-name">HMIF ITB</span>
+                  <span className="lc-persona-role">Organisasi</span>
+                  <span className="lc-persona-email">hima@simpul.test</span>
+                </span>
+                <Icon name="login" className="lc-persona-arrow" aria-hidden="true" />
               </button>
 
               <button
@@ -229,14 +232,13 @@ export default function Login() {
                 className="lc-persona-item"
                 onClick={() => applyPersona('admin@simpul.test', 'Password123!')}
               >
-                <div className="lc-persona-left">
-                  <div className="lc-persona-avatar">AD</div>
-                  <div className="lc-persona-info">
-                    <span className="lc-persona-name">Admin SIMPUL</span>
-                    <span className="lc-persona-role">Administrator · admin@simpul.test</span>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined lc-persona-arrow" aria-hidden="true">login</span>
+                <span className="lc-persona-avatar">AD</span>
+                <span className="lc-persona-info">
+                  <span className="lc-persona-name">Admin SIMPUL</span>
+                  <span className="lc-persona-role">Administrator</span>
+                  <span className="lc-persona-email">admin@simpul.test</span>
+                </span>
+                <Icon name="login" className="lc-persona-arrow" aria-hidden="true" />
               </button>
             </div>
 
@@ -255,59 +257,79 @@ export default function Login() {
 
 const css = `
 .login-custom-container {
+  --lc-ease: var(--ease-out);
   min-height: 100vh;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background-color: #f7f6f4;
-  color: #1c1917;
+  padding: 16px;
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-family);
   font-size: 14px;
   line-height: 22px;
   -webkit-font-smoothing: antialiased;
 }
-.login-custom-container * {
-  box-sizing: border-box;
+@media (min-width: 1024px) {
+  .login-custom-container {
+    padding: 20px 24px;
+  }
 }
+.login-custom-container * { box-sizing: border-box; }
 .login-custom-container .material-symbols-outlined {
   font-size: 18px;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
 }
 
 .lc-shell {
   width: 100%;
-  max-width: 880px;
+  max-width: 1200px;
+  margin: auto;
 }
-
 .lc-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  background-color: #ffffff;
-  border-radius: 16px;
-  border: 1px solid rgba(28, 25, 23, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  height: auto;
+  background-color: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 20px 50px rgba(11, 13, 18, 0.08);
   overflow: hidden;
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .lc-card {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: 38% 62%;
   }
 }
 
-/* Left Brand Panel */
 .lc-brand-panel {
-  display: none;
+  position: relative;
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px;
-  background: linear-gradient(180deg, #c2410c 0%, #0d3266 100%);
-  color: #ffffff;
+  height: 200px;
+  padding: 20px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  overflow: hidden;
+  isolation: isolate;
 }
-@media (min-width: 768px) {
+.lc-brand-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
   .lc-brand-panel {
-    display: flex;
+    height: auto;
+    padding: 36px;
   }
 }
 .lc-panel-logo-wrap {
@@ -316,212 +338,167 @@ const css = `
   align-items: center;
   text-decoration: none;
 }
-.lc-auth-logo {
-  display: block;
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
+.lc-auth-logo { display: block; width: 40px; height: 40px; object-fit: contain; }
+@media (min-width: 1024px) {
+  .lc-auth-logo { width: 44px; height: 44px; }
 }
+.lc-auth-logo-light { filter: brightness(0) invert(1); }
 .lc-panel-headline {
   margin: auto 0 0;
-  max-width: 16ch;
-  font-size: 26px;
+  max-width: 22ch;
+  font-size: 20px;
   line-height: 1.15;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  color: var(--on-primary);
 }
-.lc-panel-proof {
-  margin-top: 32px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+@media (min-width: 1024px) {
+  .lc-panel-headline {
+    max-width: 18ch;
+    font-size: clamp(28px, 2.6vw, 36px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
 }
-.lc-proof-avatars {
-  display: flex;
+.lc-panel-proof { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+@media (min-width: 1024px) {
+  .lc-panel-proof { margin-top: 28px; gap: 12px; }
 }
+.lc-proof-avatars { display: flex; }
 .lc-proof-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  background-color: #ffffff;
-  color: #c2410c;
-  border: 2px solid #c2410c;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background-color: var(--on-primary);
+  color: var(--primary);
+  border: 2px solid color-mix(in srgb, var(--on-primary) 70%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   margin-left: -8px;
 }
-.lc-proof-avatar:first-child {
-  margin-left: 0;
+@media (min-width: 1024px) {
+  .lc-proof-avatar { width: 30px; height: 30px; font-size: 11px; }
 }
-.lc-proof-text {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
-}
+.lc-proof-avatar:first-child { margin-left: 0; }
+.lc-proof-text { font-size: 12px; color: color-mix(in srgb, var(--on-primary) 88%, transparent); }
 
-/* Right Form Panel */
 .lc-form-panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 20px;
-  padding: 32px;
+  gap: 14px;
+  padding: 20px;
   min-width: 0;
 }
-.lc-form-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+@media (min-width: 1024px) {
+  .lc-form-panel {
+    gap: 16px;
+    padding: 28px 40px;
+  }
 }
+.lc-form-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lc-back-button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 0.75rem;
+  gap: 6px;
+  padding: 4px 10px;
+  margin-left: -10px;
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
+  transition: color 180ms var(--lc-ease), background-color 180ms var(--lc-ease);
 }
-.lc-back-button .material-symbols-outlined {
-  font-size: 18px;
-}
-.lc-back-button:hover {
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-.lc-back-button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-.lc-mobile-logo {
-  display: inline-flex;
-  width: fit-content;
-  text-decoration: none;
-}
-@media (min-width: 768px) {
-  .lc-mobile-logo {
-    display: none;
-  }
-}
-.lc-form-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.lc-back-button:hover { color: var(--primary); background-color: var(--primary-soft); }
+.lc-back-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lc-mobile-logo { display: none; }
+
+.lc-form-header { display: flex; flex-direction: column; gap: 4px; }
 .lc-card-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: #1c1917;
+  color: var(--text);
 }
-.lc-card-desc {
-  margin: 0;
-  font-size: 13px;
-  color: #57534e;
-  line-height: 20px;
-}
+.lc-card-desc { margin: 0; font-size: 13px; line-height: 20px; color: var(--muted); }
 
 .lc-error-banner {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 14px;
-  background-color: #fef2f2;
-  color: #dc2626;
-  border: 1px solid rgba(220, 38, 38, 0.16);
-  border-radius: 8px;
+  padding: 10px 14px;
+  background-color: var(--error-container);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+  border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 500;
 }
 
-.lc-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.lc-form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.lc-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: #1c1917;
-}
-.lc-label-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.lc-input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+.lc-form { display: flex; flex-direction: column; gap: 12px; }
+.lc-form-field { display: flex; flex-direction: column; gap: 4px; }
+.lc-label { font-size: 13px; font-weight: 500; color: var(--text); }
+.lc-label-row { display: flex; justify-content: space-between; align-items: center; }
+.lc-input-wrapper { position: relative; display: flex; align-items: center; }
 .lc-input-icon {
   position: absolute;
-  left: 12px;
-  color: #78716c;
+  left: 14px;
+  color: var(--text-muted);
   pointer-events: none;
 }
 .lc-input {
   width: 100%;
-  height: 40px;
-  padding: 0 12px 0 38px;
-  border-radius: 8px;
-  background-color: #f7f6f4;
-  border: 1px solid rgba(28, 25, 23, 0.09);
-  color: #1c1917;
+  height: 42px;
+  padding: 0 14px 0 42px;
+  border-radius: var(--radius-default);
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--border-light);
+  color: var(--text);
   font-size: 14px;
   font-family: inherit;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 180ms var(--lc-ease), border-color 180ms var(--lc-ease);
 }
+.lc-input::placeholder { color: var(--text-muted); }
+.lc-input:hover { border-color: var(--border); }
 .lc-input:focus {
   outline: none;
-  background-color: #ffffff;
-  border-color: #c2410c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+  background-color: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
-.lc-password-input {
-  padding-right: 48px;
-}
-.lc-input-highlight {
-  background-color: #fff4ed !important;
-  border-color: #c2410c !important;
-}
+.lc-password-input { padding-right: 48px; }
+.lc-input-highlight { background-color: var(--primary-soft); border-color: var(--primary); }
 .lc-eye-btn {
   position: absolute;
   right: 10px;
   background: transparent;
   border: none;
-  color: #78716c;
+  color: var(--muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 6px;
+  border-radius: var(--radius-full);
+  transition: color 180ms var(--lc-ease), background-color 180ms var(--lc-ease);
 }
-.lc-eye-btn:hover {
-  color: #1c1917;
-}
+.lc-eye-btn:hover { color: var(--text); background-color: var(--surface-container); }
 
 .lc-submit-btn {
   width: 100%;
   margin-top: 4px;
-  height: 40px;
-  border-radius: 8px;
-  background-color: #c2410c;
-  color: #ffffff;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  color: var(--on-primary);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: inherit;
   border: none;
   display: flex;
@@ -529,39 +506,20 @@ const css = `
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 180ms var(--lc-ease), opacity 180ms var(--lc-ease);
 }
-.lc-submit-btn:hover {
-  background-color: #0d3266;
-}
-.lc-submit-btn:active {
-  transform: scale(0.98);
-}
-.lc-submit-submitting {
-  opacity: 0.8;
-}
-.lc-spin {
-  animation: lc-spin-anim 1s linear infinite;
-}
+.lc-submit-btn:hover { background-color: var(--primary-hover); }
+.lc-submit-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lc-submit-submitting { opacity: 0.8; }
+.lc-spin { animation: lc-spin-anim 1s linear infinite; }
 @keyframes lc-spin-anim {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.lc-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.lc-divider-line {
-  height: 1px;
-  flex: 1;
-  background-color: rgba(28, 25, 23, 0.08);
-}
-.lc-divider-text {
-  font-size: 12px;
-  color: #78716c;
-}
+.lc-divider { display: flex; align-items: center; gap: 12px; }
+.lc-divider-line { height: 1px; flex: 1; background-color: var(--border-light); }
+.lc-divider-text { font-size: 12px; color: var(--text-muted); }
 
 .lc-persona-list {
   display: grid;
@@ -569,93 +527,73 @@ const css = `
   gap: 8px;
   min-width: 0;
 }
+@media (min-width: 1024px) {
+  .lc-persona-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .lc-persona-item {
   width: 100%;
   min-width: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background-color: #f7f6f4;
-  border: 1px solid rgba(28, 25, 23, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.lc-persona-item:hover {
-  background-color: #fff4ed;
-  border-color: #c2410c;
-}
-.lc-persona-left {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 180ms var(--lc-ease), border-color 180ms var(--lc-ease);
+}
+@media (min-width: 1024px) {
+  .lc-persona-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .lc-persona-arrow { display: none; }
+}
+.lc-persona-item:hover {
+  background-color: var(--surface-container);
+  border-color: var(--border);
 }
 .lc-persona-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background-color: #ffffff;
-  border: 1px solid rgba(28, 25, 23, 0.08);
-  color: #c2410c;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   flex-shrink: 0;
 }
-.lc-persona-info {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.lc-persona-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: #1c1917;
-}
-.lc-persona-role {
-  font-size: 12px;
-  color: #78716c;
+.lc-persona-info { display: flex; flex-direction: column; min-width: 0; flex: 1; width: 100%; }
+.lc-persona-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.25; }
+.lc-persona-role { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.lc-persona-email {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-@media (max-width: 480px) {
-  .lc-persona-left,
-  .lc-persona-info {
-    flex: 1;
-  }
-  .lc-persona-role {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-.lc-persona-arrow {
-  color: #78716c;
-  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.lc-persona-item:hover .lc-persona-arrow {
-  color: #c2410c;
-}
+.lc-persona-arrow { color: var(--text-muted); flex: 0 0 auto; }
+.lc-persona-item:hover .lc-persona-arrow { color: var(--text); }
 
-.lc-footer-prompt {
-  margin: 0;
-  text-align: center;
-  font-size: 13px;
-  color: #57534e;
-}
+.lc-footer-prompt { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
 .lc-register-link {
-  font-weight: 500;
-  color: #c2410c;
+  font-weight: 600;
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.lc-register-link:hover {
-  color: #c2410c;
-}
+.lc-register-link:hover { color: var(--primary-hover); }
 `;

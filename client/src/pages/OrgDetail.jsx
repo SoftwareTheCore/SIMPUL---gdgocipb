@@ -7,13 +7,18 @@ export default function OrgDetail() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     setData(null);
+    setError('');
     setLoading(true);
     api.get(`/orgs/${id}`)
       .then(res => setData(res.data))
-      .catch(console.error)
+      .catch(err => {
+        console.error(err);
+        setError(err?.response?.data?.message || (err?.response?.status === 404 ? 'Organisasi tidak ditemukan.' : 'Gagal memuat profil organisasi.'));
+      })
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -21,11 +26,13 @@ export default function OrgDetail() {
     return <PageSkeleton />;
   }
 
-  if (!data) {
-    return <main className="container org-detail-page"><div className="alert-error">Organisasi tidak ditemukan.</div></main>;
+  if (!data || !data.organization) {
+    return <main className="container org-detail-page"><div className="alert-error">{error || 'Organisasi tidak ditemukan.'}</div></main>;
   }
 
-  const { organization, events, community, isOwner } = data;
+  const { organization, events = [], community, isOwner } = data;
+  const orgName = organization.name || 'Organisasi';
+  const orgStatus = organization.status || 'unknown';
 
   return (
     <main className="container org-detail-page">
@@ -39,15 +46,15 @@ export default function OrgDetail() {
 
       <header className="org-public-hero">
         <div className="org-public-identity">
-          <span className="org-public-mark" aria-hidden="true">{organization.name.charAt(0).toUpperCase()}</span>
+          <span className="org-public-mark" aria-hidden="true">{orgName.charAt(0).toUpperCase()}</span>
           <div>
             <div className="org-public-tags">
               <span className="tag-subject">{organization.category || 'Organisasi kampus'}</span>
-              <span className={`status-badge status-${organization.status}`}>{organization.status.toUpperCase()}</span>
+              <span className={`status-badge status-${orgStatus}`}>{orgStatus.toUpperCase()}</span>
               {organization.open_for_collab && <span className="org-open-collab-tag">🤝 Terbuka untuk kolaborasi</span>}
             </div>
             <span className="eyebrow">Profil organisasi</span>
-            <h1>{organization.name}</h1>
+            <h1>{orgName}</h1>
             <p>Dipimpin oleh {organization.owner_name}</p>
           </div>
         </div>
