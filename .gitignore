@@ -49,3 +49,6 @@ test-results/
 reference/pixel-park-footer.md
 reference/reference.html
 reference/kampus.jpg
+
+# Source image copies (frontend uses client/public/images)
+images/
