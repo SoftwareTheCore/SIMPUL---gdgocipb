@@ -25,13 +25,14 @@ function dayKey() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function checkLimit(userId) {
+function reserveLimit(userId) {
   const key = `${userId}:${dayKey()}`;
   const count = usage.get(key) || 0;
   if (count >= DAILY_LIMIT) {
     throw new AiError('Kuota AI hari ini sudah habis. Coba lagi besok ya.', 429);
   }
   usage.set(key, count + 1);
+  return () => usage.set(key, Math.max(0, (usage.get(key) || 1) - 1));
 }
 
 function extractText(payload) {
@@ -67,7 +68,8 @@ async function ask({ feature, prompt, userId, role, sessionId }) {
     throw new AiError('Permintaan AI tidak valid.', 400);
   }
 
-  checkLimit(userId);
+  const refundLimit = reserveLimit(userId);
+  let keep = false;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -93,8 +95,10 @@ async function ask({ feature, prompt, userId, role, sessionId }) {
     const payload = await response.json().catch(() => null);
     const text = extractText(payload);
     if (!text) {
+      console.error('[ai] empty text payload keys:', payload && typeof payload === 'object' ? Object.keys(payload) : typeof payload);
       throw new AiError('Jawaban Kating belum siap. Coba lagi ya.');
     }
+    keep = true;
     return text;
   } catch (err) {
     if (err instanceof AiError) throw err;
@@ -105,6 +109,7 @@ async function ask({ feature, prompt, userId, role, sessionId }) {
     throw new AiError('Kating belum bisa terhubung. Coba lagi sebentar ya.');
   } finally {
     clearTimeout(timer);
+    if (!keep) refundLimit();
   }
 }
 

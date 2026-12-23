@@ -60,7 +60,7 @@ export default function AIChat() {
     setSending(true);
 
     try {
-      const response = await api.post('/ai/chat', { message: content });
+      const response = await api.post('/ai/chat', { message: content }, { timeout: 45000 });
       setMessages((current) => [...current, {
         id: `assistant-${Date.now()}`,
         role: 'assistant',

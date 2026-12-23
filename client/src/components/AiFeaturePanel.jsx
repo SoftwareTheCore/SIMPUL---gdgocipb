@@ -28,7 +28,7 @@ export default function AiFeaturePanel({
     setBusy(true);
     setResult('');
     try {
-      const res = await api.post(endpoint, payload);
+      const res = await api.post(endpoint, payload, { timeout: 45000 });
       setResult(res.data.result);
     } catch (err) {
       console.error('AI request failed:', err);
