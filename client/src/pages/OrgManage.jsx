@@ -36,11 +36,11 @@ export default function OrgManage() {
     payment_reference: ''
   });
   const [eventSubmitting, setEventSubmitting] = useState(false);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(null);
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 4000);
+  const showToast = (message, type = 'info', title = 'Notifikasi') => {
+    setToast({ message, type, title });
+    setTimeout(() => setToast(null), 4500);
   };
 
   const loadData = async () => {
@@ -65,7 +65,7 @@ export default function OrgManage() {
       // Default event start: now + 3 days
       const d = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      const close = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+      const close = new Date(Date.now() + 24 * 24 * 60 * 60 * 1000);
       close.setMinutes(close.getMinutes() - close.getTimezoneOffset());
       setEventForm(prev => ({ ...prev, start_at: d.toISOString().slice(0, 16), registration_close_at: close.toISOString().slice(0, 16) }));
     } catch (err) {
@@ -134,16 +134,42 @@ export default function OrgManage() {
     }
   };
 
+  const adjustCloseAfterStartChange = (startAt) => {
+    if (!startAt) return '';
+    const [date, time] = startAt.split('T');
+    if (!date || !time) return startAt;
+    const [year, month, day] = date.split('-').map(Number);
+    const closeDate = new Date(Date.UTC(year, month - 1, day + 21));
+    const closeDay = [
+      closeDate.getUTCFullYear(),
+      String(closeDate.getUTCMonth() + 1).padStart(2, '0'),
+      String(closeDate.getUTCDate()).padStart(2, '0')
+    ].join('-');
+    return `${closeDay}T${time}`;
+  };
+
   const handleCreateEvent = async (e) => {
     e.preventDefault();
     if (org.status !== 'verified') {
-      showToast('Tidak dapat mempublikasikan event: Organisasi belum diverifikasi.');
+      showToast('Organisasi masih perlu diverifikasi sebelum event dapat dipublikasikan.', 'error', 'Event belum dapat dipublikasi');
+      return;
+    }
+    if (!eventForm.title.trim() || !eventForm.location_id || !eventForm.start_at || !eventForm.registration_close_at) {
+      showToast('Lengkapi nama event, lokasi, waktu mulai, dan waktu penutupan pendaftaran.', 'warning', 'Data event belum lengkap');
       return;
     }
     const closeAt = new Date(eventForm.registration_close_at);
     const startAt = new Date(eventForm.start_at);
-    if (Number.isNaN(closeAt.getTime()) || Number.isNaN(startAt.getTime()) || closeAt.getTime() <= Date.now() || closeAt.getTime() > startAt.getTime()) {
-      showToast('Waktu penutupan harus di masa depan dan tidak melewati waktu mulai.');
+    if (Number.isNaN(closeAt.getTime()) || Number.isNaN(startAt.getTime())) {
+      showToast('Format waktu mulai atau waktu penutupan tidak valid.', 'warning', 'Waktu tidak valid');
+      return;
+    }
+    if (closeAt.getTime() <= Date.now()) {
+      showToast('Waktu penutupan pendaftaran harus berada di masa depan.', 'warning', 'Waktu penutupan tidak valid');
+      return;
+    }
+    if (closeAt.getTime() < startAt.getTime()) {
+      showToast('Waktu penutupan pendaftaran harus sama dengan atau setelah waktu mulai event.', 'warning', 'Urutan waktu terbalik');
       return;
     }
 
@@ -201,7 +227,15 @@ export default function OrgManage() {
 
   return (
     <main className="container org-manage-page">
-      {toast && <div className="toast-pill">{toast}</div>}
+      {toast && (
+        <div className={`toast-pill is-${toast.type}`} role="alert" aria-live="assertive">
+          <span className="toast-status-icon" aria-hidden="true">{toast.type === 'warning' ? '!' : toast.type === 'error' ? '×' : 'i'}</span>
+          <span className="toast-copy">
+            <strong>{toast.title}</strong>
+            <small>{toast.message}</small>
+          </span>
+        </div>
+      )}
 
       <header className="org-manage-hero">
         <div className="org-manage-identity">
@@ -286,7 +320,7 @@ export default function OrgManage() {
           {org.status !== 'verified' ? (
             <div className="org-locked-note">Event dapat dipublikasikan setelah organisasi terverifikasi.</div>
           ) : (
-          <form onSubmit={handleCreateEvent} className="auth-form org-event-form">
+          <form onSubmit={handleCreateEvent} noValidate className="auth-form org-event-form">
             <div className="form-group">
               <label htmlFor="org-event-title">Nama event *</label>
               <input
@@ -323,7 +357,16 @@ export default function OrgManage() {
                   required
                   type="datetime-local"
                   value={eventForm.start_at}
-                  onChange={(e) => setEventForm({ ...eventForm, start_at: e.target.value })}
+                  onChange={(e) => {
+                    const startAt = e.target.value;
+                    setEventForm((prev) => {
+                      if (!startAt) return { ...prev, start_at: '' };
+                      if (!prev.registration_close_at || prev.registration_close_at <= startAt) {
+                        return { ...prev, start_at: startAt, registration_close_at: adjustCloseAfterStartChange(startAt) };
+                      }
+                      return { ...prev, start_at: startAt };
+                    });
+                  }}
                 />
               </div>
               <div className="form-group">
@@ -333,7 +376,7 @@ export default function OrgManage() {
                   name="registration_close_at"
                   required
                   type="datetime-local"
-                  max={eventForm.start_at || undefined}
+                  min={eventForm.start_at || undefined}
                   value={eventForm.registration_close_at}
                   onChange={(e) => setEventForm({ ...eventForm, registration_close_at: e.target.value })}
                 />
@@ -405,24 +448,28 @@ export default function OrgManage() {
               />
             </div>
 
-            <AiFeaturePanel
-              title="Draft deskripsi event"
-              hint="Isi nama event dulu. Draft tetap bisa kamu edit sebelum dipublikasikan."
-              buttonLabel="Buat draft"
-              endpoint="/ai/draft"
-              payload={{
-                kind: 'event_description',
-                organization_id: id,
-                title: eventForm.title,
-                place: locations.find((loc) => String(loc.id) === String(eventForm.location_id))?.name || '',
-                start_at: eventForm.start_at,
-              }}
-              onApply={(text) => setEventForm((prev) => ({ ...prev, description: text }))}
-            />
+            <div className="org-event-ai-action">
+              <AiFeaturePanel
+                title="Draft deskripsi event"
+                hint="Isi nama event dulu. Draft tetap bisa kamu edit sebelum dipublikasikan."
+                buttonLabel="Buat draft"
+                endpoint="/ai/draft"
+                payload={{
+                  kind: 'event_description',
+                  organization_id: id,
+                  title: eventForm.title,
+                  place: locations.find((loc) => String(loc.id) === String(eventForm.location_id))?.name || '',
+                  start_at: eventForm.start_at,
+                }}
+                onApply={(text) => setEventForm((prev) => ({ ...prev, description: text }))}
+              />
+            </div>
 
-            <button type="submit" disabled={eventSubmitting} className="btn-primary">
-              {eventSubmitting ? 'Mempublikasikan...' : 'Publikasikan event'}
-            </button>
+            <div className="org-event-submit-row">
+              <button type="submit" disabled={eventSubmitting} className="btn-primary">
+                {eventSubmitting ? 'Mempublikasikan...' : 'Publikasikan event'}
+              </button>
+            </div>
           </form>
           )}
         </div>

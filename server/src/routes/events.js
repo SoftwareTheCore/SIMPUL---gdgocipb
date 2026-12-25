@@ -8,16 +8,13 @@ const { awardMonthlyPoints } = require('../services/monthlyLeaderboard');
 const router = express.Router();
 
 function toJakartaDateTime(value) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-  }).formatToParts(d);
-  const m = {};
-  for (const p of parts) m[p.type] = p.value;
-  return `${m.year}-${m.month}-${m.day} ${m.hour === '24' ? '00' : m.hour}:${m.minute}:${m.second}`;
+  if (typeof value !== 'string') return null;
+  const match = value.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})(?:([0-9]{2}))?/);
+  if (!match) return null;
+  const [, year, month, day, hour, minute, second = '00'] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second)));
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() !== Number(year) || date.getUTCMonth() + 1 !== Number(month) || date.getUTCDate() !== Number(day)) return null;
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
 function eventCloseAtSql(alias = 'e') {
@@ -325,8 +322,8 @@ router.post('/', authMiddleware, async (req, res, next) => {
     if (closeAt.getTime() <= Date.now()) {
       return res.status(400).json({ error: 'Waktu penutupan harus di masa depan.' });
     }
-    if (closeAt.getTime() > startAt.getTime()) {
-      return res.status(400).json({ error: 'Waktu penutupan tidak boleh setelah waktu mulai.' });
+    if (closeAt.getTime() < startAt.getTime()) {
+      return res.status(400).json({ error: 'Waktu penutupan harus sama dengan atau setelah waktu mulai.' });
     }
 
     const startAtDb = toJakartaDateTime(start_at);
