@@ -470,16 +470,15 @@ export default function GroupDetail() {
 
             {/* Posting Box (Members only) */}
             {isMember ? (
-              <form onSubmit={handlePostSubmit} style={{ background: 'var(--bg)', padding: '1rem', borderRadius: 'var(--radius-btn)', marginBottom: '1.5rem', border: '1px solid var(--border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <form onSubmit={handlePostSubmit} className="group-discussion-composer">
+                <div className="group-discussion-toolbar">
+                  <div className="group-discussion-modes">
                     {!replyToParentId ? (
                       <>
                         <button
                           type="button"
                           onClick={() => setPostType('question')}
                           className={postType === 'question' ? 'btn-primary' : 'btn-secondary'}
-                          style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
                         >
                           ❓ Question
                         </button>
@@ -487,7 +486,6 @@ export default function GroupDetail() {
                           type="button"
                           onClick={() => setPostType('note')}
                           className={postType === 'note' ? 'btn-primary' : 'btn-secondary'}
-                          style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
                         >
                           📝 Note
                         </button>
@@ -515,6 +513,7 @@ export default function GroupDetail() {
                   name="content"
                   required
                   rows={3}
+                  className="group-discussion-textarea"
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder={
@@ -524,25 +523,16 @@ export default function GroupDetail() {
                       ? 'Ajukan pertanyaan untuk grup belajar Anda...'
                       : 'Share a note or study resource...'
                   }
-                  style={{
-                    width: '100%',
-                    padding: '0.65rem',
-                    borderRadius: 'var(--radius-btn)',
-                    border: '1px solid var(--border)',
-                    background: 'var(--card)',
-                    color: 'var(--text)',
-                    fontFamily: 'inherit'
-                  }}
                 />
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                  <button type="submit" disabled={submitting} className="btn-primary" style={{ fontSize: '0.85rem' }}>
+                <div className="group-discussion-actions">
+                  <button type="submit" disabled={submitting} className="btn-primary group-discussion-submit">
                     {submitting ? 'Posting...' : replyToParentId ? 'Submit Answer (+10 pts)' : 'Post to Space'}
                   </button>
                 </div>
               </form>
             ) : (
-              <div style={{ padding: '1rem', background: 'var(--bg)', borderRadius: 'var(--radius-btn)', textAlign: 'center', marginBottom: '1.5rem', color: 'var(--muted)' }}>
+              <div className="group-discussion-locked">
                 🔒 Gabung grup belajar untuk bertanya dan berbagi jawaban.
               </div>
             )}
