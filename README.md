@@ -9,6 +9,12 @@
   Platform web terpadu untuk grup belajar, peta keramaian kampus, organisasi, event & tiket QR, komunitas chat, dan asisten AI <strong>Kating</strong>.
 </p>
 
+<p align="center">
+  <a href="https://simpul-feonly.vercel.app/"><strong>Live Preview (Frontend Overview)</strong></a>
+</p>
+
+> **Pratinjau Demo Online:** Tampilan antarmuka dan alur utama SIMPUL dapat langsung dieksplorasi melalui [https://simpul-feonly.vercel.app/](https://simpul-feonly.vercel.app/). Versi ini merupakan deployment *frontend-only* tanpa koneksi backend dan database, sehingga ditujukan untuk memberikan gambaran umum (*overview*) UI/UX dan navigasi aplikasi. Untuk mencoba seluruh fitur secara penuh—termasuk autentikasi, penyimpanan data, WebSocket real-time, dan asisten AI Kating—silakan jalankan secara lokal mengikuti panduan [Menjalankan Secara Lokal](#menjalankan-secara-lokal).
+
 ---
 
 ## Ringkasan Projek
