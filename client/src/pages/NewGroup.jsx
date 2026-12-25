@@ -29,13 +29,27 @@ export default function NewGroup() {
       .catch(console.error)
       .finally(() => setLocationsLoading(false));
 
-    // Default scheduled time: now + 1 hour; close 30 min from now
-    const d = new Date(Date.now() + 60 * 60 * 1000);
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    const close = new Date(Date.now() + 30 * 60 * 1000);
-    close.setMinutes(close.getMinutes() - close.getTimezoneOffset());
-    setFormData(prev => ({ ...prev, scheduled_at: d.toISOString().slice(0, 16), registration_close_at: close.toISOString().slice(0, 16) }));
+    // Default registration closes three weeks after the scheduled start.
+    const scheduledDate = new Date(Date.now() + 60 * 60 * 1000);
+    const closeDate = new Date(scheduledDate.getTime() + 21 * 24 * 60 * 60 * 1000);
+    const scheduledAt = new Date(scheduledDate.getTime() - scheduledDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const registrationCloseAt = new Date(closeDate.getTime() - closeDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    setFormData(prev => ({ ...prev, scheduled_at: scheduledAt, registration_close_at: registrationCloseAt }));
   }, []);
+
+  const closeThreeWeeksAfter = (scheduledAt) => {
+    if (!scheduledAt) return '';
+    const [date, time] = scheduledAt.split('T');
+    if (!date || !time) return scheduledAt;
+    const [year, month, day] = date.split('-').map(Number);
+    const closeDate = new Date(Date.UTC(year, month - 1, day + 21));
+    const closeDay = [
+      closeDate.getUTCFullYear(),
+      String(closeDate.getUTCMonth() + 1).padStart(2, '0'),
+      String(closeDate.getUTCDate()).padStart(2, '0')
+    ].join('-');
+    return `${closeDay}T${time}`;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -50,8 +64,8 @@ export default function NewGroup() {
       setError('Waktu penutupan harus di masa depan.');
       return;
     }
-    if (closeAt.getTime() > startAt.getTime()) {
-      setError('Waktu penutupan tidak boleh setelah waktu mulai.');
+    if (closeAt.getTime() < startAt.getTime()) {
+      setError('Waktu penutupan pendaftaran harus sama dengan atau setelah waktu mulai.');
       return;
     }
     setSubmitting(true);
@@ -139,7 +153,16 @@ export default function NewGroup() {
                 required
                 type="datetime-local"
                 value={formData.scheduled_at}
-                onChange={e => setFormData({ ...formData, scheduled_at: e.target.value })}
+                onChange={e => {
+                  const scheduledAt = e.target.value;
+                  setFormData(prev => {
+                    if (!scheduledAt) return { ...prev, scheduled_at: '' };
+                    if (!prev.registration_close_at || prev.registration_close_at <= scheduledAt) {
+                      return { ...prev, scheduled_at: scheduledAt, registration_close_at: closeThreeWeeksAfter(scheduledAt) };
+                    }
+                    return { ...prev, scheduled_at: scheduledAt };
+                  });
+                }}
               />
             </div>
 
@@ -150,8 +173,7 @@ export default function NewGroup() {
                 name="registration_close_at"
                 required
                 type="datetime-local"
-                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
-                max={formData.scheduled_at || undefined}
+                min={formData.scheduled_at || undefined}
                 value={formData.registration_close_at}
                 onChange={e => setFormData({ ...formData, registration_close_at: e.target.value })}
               />

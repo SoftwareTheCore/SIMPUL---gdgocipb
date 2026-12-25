@@ -135,8 +135,8 @@ router.post('/', authMiddleware, async (req, res, next) => {
     if (closeAt.getTime() <= Date.now()) {
       return res.status(400).json({ error: 'Waktu penutupan harus di masa depan.' });
     }
-    if (closeAt.getTime() > startAt.getTime()) {
-      return res.status(400).json({ error: 'Waktu penutupan tidak boleh setelah waktu mulai.' });
+    if (closeAt.getTime() < startAt.getTime()) {
+      return res.status(400).json({ error: 'Waktu penutupan harus sama dengan atau setelah waktu mulai.' });
     }
 
     const scheduledAtDb = toJakartaDateTime(scheduled_at);
@@ -182,6 +182,60 @@ router.post('/', authMiddleware, async (req, res, next) => {
     next(err);
   } finally {
     conn.release();
+  }
+});
+
+// GET /api/groups/history (Open Party sessions the current student hosted or joined)
+router.get('/history', authMiddleware, async (req, res, next) => {
+  try {
+    if (req.user.role !== 'student') {
+      return res.status(403).json({ error: 'Hanya mahasiswa yang dapat melihat riwayat Open Party.' });
+    }
+
+    const userId = req.user.id;
+    const closeAtSql = partyCloseAtSql('g');
+    const [rows] = await pool.query(
+      `SELECT g.id, g.creator_id, g.title, g.subject, g.description,
+              g.location_id, g.scheduled_at, g.registration_close_at, g.max_members,
+              g.status, g.status_changed_at, g.created_at,
+              l.name AS location_name, l.address AS location_address,
+              u.name AS creator_name,
+              COALESCE(mc.member_count, 0) AS member_count,
+              COALESCE(mc.is_member, 0) AS is_member,
+              (g.creator_id = ?) AS is_creator,
+              ${closeAtSql} AS close_at
+       FROM study_groups g
+       JOIN locations l ON l.id = g.location_id
+       JOIN users u ON u.id = g.creator_id
+       LEFT JOIN (
+         SELECT group_id,
+                COUNT(*) AS member_count,
+                MAX(CASE WHEN user_id = ? THEN 1 ELSE 0 END) AS is_member
+         FROM study_group_members
+         GROUP BY group_id
+       ) mc ON mc.group_id = g.id
+       WHERE (g.status = 'closed' OR g.scheduled_at <= CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+07:00'))
+         AND (
+           g.creator_id = ?
+           OR EXISTS (
+             SELECT 1 FROM study_group_membership_history mh
+             WHERE mh.group_id = g.id AND mh.user_id = ?
+           )
+         )
+       ORDER BY g.scheduled_at DESC, g.id DESC
+       LIMIT 50`,
+      [userId, userId, userId, userId]
+    );
+
+    res.json(rows.map((row) => ({
+      ...row,
+      member_count: Number(row.member_count),
+      is_member: Boolean(row.is_member),
+      is_creator: Boolean(row.is_creator),
+      is_history: true
+    })));
+  } catch (err) {
+    next(err);
   }
 });
 
